@@ -1,0 +1,120 @@
+\chapter{Mitigation Pipeline}
+\label{ch:mitigation}
+
+This chapter describes the bias-aware mitigation pipeline---the secondary contribution of the thesis. The pipeline integrates six components: time-aware cross-validation, a diverse ensemble, per-group conformal calibration, intervention-consistency checks, audit-trail logging, and capacity-aware backtesting.
+
+\section{Design Principles}
+
+The pipeline follows five principles: (1) no random CV on time series; (2) diverse ensembles for orthogonal failure coverage; (3) per-group calibration for fair coverage; (4) intervention checks for signal authenticity; (5) audit trail per decision before optimization.
+
+\section{Time-Aware Cross-Validation}
+
+\subsection{Purged K-Fold with Embargo}
+
+The \texttt{PurgedKFold} implementation follows \citet{lopezdeprado2018advances}, Chapter~7. For each test fold, training samples are removed if their labels overlap the test period. An embargo gap is added after the test period to prevent leakage from autocorrelated residuals.
+
+\begin{definition}[Purging constraint]
+For test indices $\mathcal{T}$ and train indices $\mathcal{R}$, the purging constraint requires: for all $i \in \mathcal{T}$, $j \in \mathcal{R}$: $|t_j - t_i| > \text{embargo}$ and the label windows of $i$ and $j$ do not overlap.
+\end{definition}
+
+The embargo is set to $\max(1\%\text{ of dataset}, \text{label\_horizon})$, ensuring that the embargo gap is at least as long as the label computation horizon.
+
+\section{Diverse Ensemble}
+
+\subsection{Architecture Selection}
+
+The ensemble combines four architecturally distinct models:
+
+\begin{enumerate}
+    \item \textbf{Linear:} Logistic regression---captures linear relationships.
+    \item \textbf{GBM:} LightGBM classifier---captures nonlinear interactions via boosted trees.
+    \item \textbf{RF:} Random forest---captures interactions with bagging for variance reduction.
+    \item \textbf{MLP:} Multilayer perceptron (2 hidden layers, 64 and 32 units)---captures smooth nonlinearities.
+\end{enumerate}
+
+\subsection{Diversity Verification}
+
+After fitting, pairwise correlation of out-of-fold prediction probabilities is computed. If any pair has $|r| > 0.95$, the ensemble logs a warning indicating insufficient diversity.
+
+\subsection{Self-Exclusion Protocol}
+
+When validating a signal that was produced by ensemble member $M$, member $M$ is excluded from the validation pass. This prevents circular validation---a principle borrowed from intervention-consistency literature.
+
+\subsection{Aggregation}
+
+Three aggregation methods are supported: \texttt{median} (default, robust to one outlier), \texttt{trimmed\_mean} (trims top and bottom before averaging), and \texttt{mean} (simple average).
+
+\section{Per-Group Conformal Calibration}
+
+\subsection{Mondrian Calibration}
+
+The \texttt{PerGroupConformal} module provides per-group prediction intervals at level $(1 - \alpha)$. Groups are defined by sector, market-cap bucket, and liquidity tier.
+
+\subsection{Hierarchical Fallback}
+
+When a leaf group has fewer than $n_{\min} = 20$ calibration samples or fails the KS-gate check (KS distance between group and global conformity score distributions exceeds 0.15), the system falls back to the parent group in the hierarchy:
+
+\begin{itemize}
+    \item Leaf: (sector, cap\_bucket, liquidity\_tier)
+    \item Level 1: (sector, cap\_bucket)
+    \item Level 2: (sector)
+    \item Root: global
+\end{itemize}
+
+\subsection{Coverage Guarantee}
+
+The per-group coverage guarantee is assumption-dependent:
+
+\begin{theorem}[Per-group coverage, informal]
+Under local-Lipschitz CDF regularity of the conformity score distribution within each group, per-group coverage satisfies:
+\begin{equation}
+    P(y \in \hat{C}_k(x) \mid x \in \text{group}_k) \geq (1 - \alpha) - L_k(1 - \lambda_k)|\hat{q}_k - \hat{q}_{\text{parent}}|
+\end{equation}
+where $L_k$ is the local Lipschitz constant, $\lambda_k$ is the effective sample fraction, and $\hat{q}_k, \hat{q}_{\text{parent}}$ are group and parent quantiles.
+\end{theorem}
+
+This is \emph{not} a distribution-free guarantee. The KS-gate check provides a runtime test of whether the assumption holds; when it fails, the fallback mechanism is triggered.
+
+\section{Intervention-Consistency Checks}
+
+For each candidate signal, three permutation tests are applied:
+
+\begin{enumerate}
+    \item \textbf{Top-k permutation null:} Randomly permute the top-$k$ most important features (by SHAP or feature importance). If the signal is genuine, it should significantly weaken.
+    \item \textbf{Bottom-k placebo null:} Permute the least important features. The signal should remain stable.
+    \item \textbf{Time-shuffle null:} Shuffle the temporal order within rolling windows. If the signal survives, it may not be exploiting the intended temporal structure.
+\end{enumerate}
+
+A signal is ``authentic'' if top-k permutation drops the signal by $\geq 2\sigma$, bottom-k permutation preserves it within $1\sigma$, and time-shuffle drops it by $\geq 1\sigma$.
+
+\section{Audit Trail}
+
+Every generated signal is logged as a \texttt{SignalAuditRecord} containing: timestamp, ticker, signal value, ensemble members that fired, ensemble disagreement, calibration group and fallback level, KS distance, intervention authenticity, and all feature timestamps. Audit records are stored as Parquet files for efficient querying.
+
+\section{Capacity-Aware Backtesting}
+
+The \texttt{CapacityAwareBacktester} implements walk-forward backtesting with realistic frictions:
+
+\begin{itemize}
+    \item Round-trip transaction cost: configurable in basis points.
+    \item Slippage: proportional to position size relative to average daily volume.
+    \item Position limits: maximum position as a fraction of trailing ADV.
+    \item Gross exposure cap: portfolio-level leverage constraint.
+\end{itemize}
+
+All backtest results include bootstrap confidence intervals (1000 resamples) for the Sharpe ratio.
+
+\section{End-to-End Pipeline}
+
+The \texttt{BiasAwarePipeline} orchestrates all components:
+
+\begin{enumerate}
+    \item Split data temporally into train (60\%), calibration (20\%), and test (20\%).
+    \item Fit the diverse ensemble on training data.
+    \item Fit per-group conformal calibration on calibration data.
+    \item Generate predictions on test data.
+    \item Run intervention-consistency checks.
+    \item Log audit records for every signal.
+    \item Run capacity-aware backtest.
+    \item Run bias audit on the fitted model.
+\end{enumerate}

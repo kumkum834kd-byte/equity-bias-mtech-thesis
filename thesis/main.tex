@@ -1,0 +1,157 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage[margin=1in, left=1.5in]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{natbib}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{url}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue,
+}
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+    breaklines=true,
+    frame=single,
+}
+
+\onehalfspacing
+
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{definition}{Definition}[chapter]
+
+% Title info
+\title{
+    \textbf{Detecting and Mitigating Bias in Machine Learning--Based Equity Decision Systems} \\
+    \vspace{1cm}
+    \large A Thesis Submitted in Partial Fulfillment of the Requirements \\
+    for the Degree of Master of Technology \\
+    \vspace{0.5cm}
+    \normalsize Department of Computer Science and Engineering \\
+    Indian Institute of Technology Patna
+}
+\author{
+    [Student Name] \\
+    Roll No: [Roll Number]
+}
+\date{2026}
+
+\begin{document}
+
+% Title page
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\LARGE \textbf{Detecting and Mitigating Bias in Machine Learning--Based Equity Decision Systems}}
+\vspace{2cm}
+
+{\large A Thesis}\\
+{\large Submitted in Partial Fulfillment of the Requirements}\\
+{\large for the Degree of}\\
+\vspace{0.5cm}
+{\Large \textbf{Master of Technology}}\\
+\vspace{0.5cm}
+{\large in}\\
+{\large Computer Science and Engineering}\\
+\vspace{1.5cm}
+{\large by}\\
+\vspace{0.5cm}
+{\Large [Student Name]}\\
+{\large Roll No: [Roll Number]}\\
+\vspace{1.5cm}
+{\large Under the Supervision of}\\
+\vspace{0.3cm}
+{\Large [Supervisor Name]}\\
+\vspace{2cm}
+\includegraphics[width=3cm]{figures/iitpatna_logo.png}\\
+\vspace{0.5cm}
+{\large Department of Computer Science and Engineering}\\
+{\large Indian Institute of Technology Patna}\\
+{\large 2026}
+\end{titlepage}
+
+% Declaration
+\chapter*{Declaration}
+I hereby declare that this thesis entitled ``Detecting and Mitigating Bias in Machine Learning--Based Equity Decision Systems'' submitted to the Indian Institute of Technology Patna for the degree of Master of Technology in Computer Science and Engineering is a record of original work carried out by me under the supervision of [Supervisor Name].
+
+\vspace{2cm}
+\noindent
+\begin{tabular}{ll}
+Date: & \rule{5cm}{0.4pt} \\
+Place: IIT Patna & \\
+& [Student Name] \\
+\end{tabular}
+
+% Acknowledgements
+\chapter*{Acknowledgements}
+[To be filled by the student.]
+
+This work used Claude Code (Anthropic) for code drafting and structure generation. All LLM-generated content was reviewed line-by-line before inclusion, per the disclosure in the Ethics and Disclaimers section.
+
+% Abstract
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Machine learning models are increasingly used in equity decision systems---from research screens and signal generation to portfolio construction and risk management. However, these systems are susceptible to multiple forms of bias that inflate apparent performance and produce unreliable decisions. This thesis presents a systematic approach to detecting and mitigating bias in ML-based equity decision systems.
+
+The primary contribution is an open-source Python diagnostic package that measures seven specific bias types: survivorship bias, look-ahead bias, temporal leakage, label imbalance, regime-conditional performance degradation, coverage unfairness, and multiple-testing inflation. Each diagnostic takes a fitted model and dataset as input and returns a score in $[0,1]$, validated against synthetic datasets with controlled bias injection.
+
+The secondary contribution is a bias-aware mitigation pipeline integrating time-respecting cross-validation (purged k-fold with embargo), a diverse four-architecture ensemble with self-exclusion validation, per-sector conformal calibration with hierarchical fallback, intervention-consistency checks, and a complete audit trail per decision. The pipeline is evaluated through three case studies---US large-caps (S\&P 500), Indian large-caps (NIFTY 50), and small-caps---comparing naive baselines against the bias-aware pipeline.
+
+Results show that the diagnostic suite reliably detects injected biases with sensitivity $\geq 0.7$ and specificity $\leq 0.2$. The mitigation pipeline reduces bias scores while producing honestly-reported out-of-sample results with realistic transaction costs. Cross-market analysis reveals that survivorship bias and temporal leakage severity vary systematically across markets.
+
+\textbf{Disclaimer:} This thesis is a research artifact and does not constitute investment advice. All performance numbers are produced for academic study under specific assumptions.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} bias detection, equity markets, machine learning, conformal prediction, ensemble methods, financial ML, audit trail
+
+% Table of contents
+\tableofcontents
+\listoffigures
+\listoftables
+
+% Chapters
+\input{chapters/ch1_introduction}
+\input{chapters/ch2_background}
+\input{chapters/ch3_diagnostics}
+\input{chapters/ch4_mitigation}
+\input{chapters/ch5_case_us}
+\input{chapters/ch6_case_india}
+\input{chapters/ch7_case_smallcap}
+\input{chapters/ch8_discussion}
+\input{chapters/ch9_conclusion}
+
+% Bibliography
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% Appendices
+\appendix
+\input{chapters/appendix_a}
+\input{chapters/appendix_b}
+
+\end{document}

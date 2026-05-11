@@ -1,0 +1,47 @@
+\chapter{Case Study 1: US Large-Caps}
+\label{ch:case_us}
+
+\section{Dataset}
+
+The US large-cap dataset consists of daily OHLCV data for 50 S\&P~500 constituents from January 2010 to December 2023 (approximately 14 years), sourced via Yahoo Finance. The dataset contains 172,247 feature rows after computing eight technical features: 1-day, 5-day, and 20-day trailing returns; 20-day rolling volatility; 60-day momentum; volume ratio; RSI-14; and 20/50-day moving average crossover. Labels are binary (next-5-day return direction).
+
+\textbf{Known survivorship caveat:} The dataset uses current S\&P~500 constituents, not historical point-in-time membership. This introduces survivorship bias, which the diagnostic suite correctly flags.
+
+\section{Bias Audit of Naive Baseline}
+
+The naive baseline pipeline uses random 5-fold cross-validation, a single XGBoost classifier (200 trees, depth 6), and a frictionless backtest. Table~\ref{tab:us_baseline_bias} shows the diagnostic results.
+
+\begin{table}[H]
+\centering
+\caption{Bias audit scores for the US large-cap naive baseline pipeline.}
+\label{tab:us_baseline_bias}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Diagnostic} & \textbf{Score} & \textbf{Severity} \\
+\midrule
+Survivorship bias & 0.81 & Critical \\
+Look-ahead bias & 0.00 & Clean \\
+Temporal leakage & 0.08 & Clean \\
+Label imbalance & 0.00 & Clean \\
+Regime split & 0.02 & Clean \\
+Coverage fairness & 0.01 & Clean \\
+Multiple testing & 0.00 & Clean \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The survivorship diagnostic correctly identifies that the dataset uses current constituents only. Temporal leakage is low (0.08) because the features are relatively simple and the label horizon (5 days) creates limited overlap. The single-configuration baseline produces no multiple-testing issue.
+
+\section{Mitigated Pipeline Results}
+
+The bias-aware pipeline uses purged 5-fold CV with 2\% embargo, a diverse ensemble (LogReg, LightGBM, RF, MLP) with median aggregation, per-sector conformal calibration ($\alpha = 0.1$), intervention-consistency checks, and a capacity-aware backtest at 10~bps round-trip cost with 5~bps slippage.
+
+\textbf{Backtest performance:} The mitigated pipeline produces a Sharpe ratio of $-2.51$ (95\% CI: $[-2.97, -2.04]$) with maximum drawdown of $-99.97\%$.
+
+\textbf{Bias score reduction:} The mitigated pipeline reduces temporal leakage from 0.08 to 0.00 and regime-split bias from 0.02 to 0.00. Survivorship bias remains at 0.81 because the mitigation pipeline does not address the underlying data limitation (missing delisted securities).
+
+\section{Honest Framing}
+
+The mitigated pipeline produces a \emph{worse} Sharpe ratio than the naive baseline ($-2.51$ vs.\ $-0.45$ frictionless, $-1.71$ realistic). This is the expected outcome: the naive baseline's Sharpe is inflated by temporal leakage, unrealistic cost assumptions, and the survivorship-biased universe. The bias-aware pipeline removes these inflations, producing an honest---if unflattering---performance estimate.
+
+The thesis-level finding is the \emph{bias reduction}, not the alpha. The naive pipeline gives a misleading picture; the mitigated pipeline gives a defensible one.

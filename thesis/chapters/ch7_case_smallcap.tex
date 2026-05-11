@@ -1,0 +1,39 @@
+\chapter{Case Study 3: Small-Caps and Drift}
+\label{ch:case_smallcap}
+
+\section{Dataset}
+
+The small-cap dataset consists of daily OHLCV data for 49 NIFTY Smallcap~250 constituents from January 2015 to December 2023 (9 years, shorter than large-cap studies due to data availability). The dataset contains 93,597 feature rows. One ticker (BIRLASOFT.NS) failed to download.
+
+\section{Higher-Severity Bias Patterns}
+
+Small-cap equities exhibit more severe bias patterns than large-caps:
+
+\begin{itemize}
+    \item \textbf{Survivorship (1.00):} Small-cap delistings are more frequent (estimated 5--10\% annually vs.\ 2--4\% for large-caps). The dataset's survivorship score is maximal.
+    \item \textbf{Temporal leakage (0.21):} The highest of the three case studies, consistent with higher return autocorrelation and lower liquidity in small-cap names.
+    \item \textbf{Liquidity-tier instability:} The same stock may shift between liquidity tiers during the dataset window.
+\end{itemize}
+
+\section{Drift Detection}
+
+The \texttt{DriftMonitor} applies rolling Kolmogorov-Smirnov tests to detect feature distribution changes over time. Key findings:
+
+\begin{itemize}
+    \item The drift monitor detects regime changes corresponding to major market events (COVID-19 crash in March 2020, post-pandemic recovery).
+    \item High-drift periods show elevated KS statistics across multiple features simultaneously, indicating regime-wide distribution shifts.
+\end{itemize}
+
+\section{Performance Gap Analysis}
+
+Model performance is evaluated separately on high-drift and low-drift periods. The performance gap---measured as the difference in balanced accuracy between the two regimes---quantifies how much the model's predictions degrade when feature distributions shift.
+
+\section{Reflection on Framework Limits}
+
+The small-cap case study reveals the limits of the diagnostic framework:
+
+\begin{itemize}
+    \item Survivorship bias cannot be mitigated without access to delisted-security data, which is often unavailable for Indian small-caps.
+    \item Conformal calibration fallback is triggered frequently due to sparse sector-cap-liquidity groups in small-cap data.
+    \item The drift monitor detects regime changes but does not automatically adapt the model, leaving adaptation as future work.
+\end{itemize}

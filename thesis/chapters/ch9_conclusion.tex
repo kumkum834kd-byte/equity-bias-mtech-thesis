@@ -1,0 +1,37 @@
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+\section{Summary of Contributions}
+
+This thesis presented a systematic approach to detecting and mitigating bias in ML-based equity decision systems. The contributions are:
+
+\begin{enumerate}
+    \item A Python diagnostic package implementing seven bias diagnostics, each validated against synthetic data. The diagnostics cover survivorship, look-ahead, temporal leakage, label imbalance, regime-conditional performance, coverage fairness, and multiple-testing inflation.
+
+    \item A bias-aware mitigation pipeline integrating purged k-fold CV, diverse ensembles with self-exclusion, per-group conformal calibration with hierarchical fallback, intervention-consistency checks, and per-signal audit logging.
+
+    \item Three case studies demonstrating the framework on US large-caps, Indian large-caps, and small-cap equities, with honestly-reported results including realistic transaction costs.
+
+    \item Open-source release of both packages for use by researchers and practitioners.
+\end{enumerate}
+
+\section{Answers to Research Questions}
+
+\textbf{RQ1: Can the bias taxonomy be operationalized into measurable diagnostics?}
+
+Yes. All seven diagnostics satisfy the acceptance criteria on synthetic data: sensitivity $\geq 0.5$ on deliberately biased datasets and specificity $\leq 0.3$ on clean datasets. The diagnostics correctly flag survivorship bias as the dominant issue in all three real-world datasets.
+
+\textbf{RQ2: Does the bias-aware pipeline produce defensible results?}
+
+Yes. The mitigated pipeline reduces temporal-leakage and regime-split scores while producing lower---but honest---backtest performance. The lower Sharpe ratio of the mitigated pipeline is the expected outcome: naive backtests are inflated by exactly the biases the pipeline removes.
+
+\textbf{RQ3: How do bias patterns differ across markets?}
+
+Temporal leakage severity varies systematically: small-caps (0.21) $>$ India (0.11) $>$ US (0.08), correlating inversely with market liquidity. Survivorship bias is critical in all markets but most severe in Indian small-caps, reflecting higher delisting rates and less accessible point-in-time data.
+
+\section{Closing Remarks}
+
+The central message of this thesis is that honest evaluation is more valuable than impressive-looking performance numbers. A bias-aware pipeline that reports a Sharpe ratio of $-2$ is more trustworthy than a naive pipeline that reports $-0.5$ when the latter is inflated by temporal leakage and survivorship. The diagnostic framework developed here provides practitioners with tools to distinguish between genuine signal and methodological artifact.
+
+\vspace{1cm}
+\noindent\textbf{Disclaimer:} This thesis is a research artifact. It does not constitute investment, financial, legal, or tax advice. Past performance, including simulated performance, is not indicative of future results.

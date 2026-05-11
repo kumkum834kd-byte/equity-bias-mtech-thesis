@@ -1,0 +1,28 @@
+\chapter{Case Study 2: Indian Large-Caps}
+\label{ch:case_india}
+
+\section{Dataset}
+
+The Indian large-cap dataset consists of daily OHLCV data for 48 NIFTY~50 constituents from January 2010 to December 2023, sourced via Yahoo Finance. Two tickers (TATAMOTORS.NS, LTIM.NS) failed to download---likely due to delisting or symbol changes---demonstrating real-world survivorship effects. The dataset contains 158,602 feature rows.
+
+\section{India-Specific Bias Considerations}
+
+Indian equity markets exhibit several characteristics that affect bias patterns differently from US markets:
+
+\begin{itemize}
+    \item \textbf{Higher index turnover:} NIFTY~50 rebalances 5--8 times per year, compared to fewer changes in the S\&P~500. This amplifies survivorship bias.
+    \item \textbf{F\&O introduction timing:} Futures and options availability differs across stocks, creating liquidity-tier discontinuities.
+    \item \textbf{Higher transaction costs:} The Indian market has higher effective costs (approximately 15--25~bps round-trip for institutional traders) than the US market.
+\end{itemize}
+
+\section{Bias Audit}
+
+The naive baseline diagnostic results show survivorship bias at the maximum score of 1.00 (critical)---higher than the US case (0.81). Temporal leakage registers at 0.11, higher than the US case (0.08). This cross-market difference is consistent with higher autocorrelation in Indian equity returns.
+
+\section{Mitigation Results}
+
+The bias-aware pipeline uses the same architecture as the US case but with India-appropriate cost parameters (15~bps + 10~bps slippage). The mitigated pipeline reduces temporal leakage and regime-split scores, consistent with the US findings.
+
+\section{Cross-Market Comparison}
+
+The key quantitative difference between US and India markets is in survivorship bias severity: India scores 1.00 vs.\ US 0.81. This reflects the higher index turnover rate of the NIFTY~50 and the greater difficulty of obtaining point-in-time constituent data for Indian indices.

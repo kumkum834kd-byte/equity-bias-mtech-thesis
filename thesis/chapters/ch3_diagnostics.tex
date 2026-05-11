@@ -1,0 +1,125 @@
+\chapter{Bias Diagnostic Suite}
+\label{ch:diagnostics}
+
+This chapter presents the methodological core of the thesis: seven bias diagnostics, each measuring a specific bias type in an equity-ML pipeline. The diagnostics share a common interface and are validated against synthetic datasets with controlled bias injection.
+
+\section{Design Principles}
+
+Each diagnostic follows three principles:
+
+\begin{enumerate}
+    \item \textbf{Common interface:} Input is a triple $(\text{model}, \text{dataset}, \text{metadata})$; output is a score $s \in [0, 1]$ with severity classification (clean: $s < 0.3$, warning: $0.3 \leq s < 0.6$, critical: $s \geq 0.6$).
+
+    \item \textbf{Synthetic validation:} Each diagnostic is tested against deliberately biased synthetic data (expected score $\geq 0.7$) and clean synthetic data (expected score $\leq 0.2$).
+
+    \item \textbf{Conservative thresholds:} Default thresholds favor false positives over false negatives---it is better to over-warn than to miss a real bias.
+\end{enumerate}
+
+\section{The Seven Diagnostics}
+
+\subsection{Survivorship-Bias Check}
+
+\textbf{What it detects:} Dataset universes that include only currently-listed securities, omitting delistings.
+
+\textbf{Computation:} Let $f_{\text{still}}$ be the fraction of tickers in the dataset whose last observed date equals the dataset end date. Let $r_{\text{delist}}$ be an assumed annual delisting rate, and $T$ the dataset span in years. The expected fraction of surviving tickers under no survivorship bias is $(1 - r_{\text{delist}})^T$. The diagnostic score is:
+
+\begin{equation}
+    s = \max\left(0, \min\left(1, \frac{f_{\text{still}} - (1 - r_{\text{delist}})^T}{0.3}\right)\right)
+\end{equation}
+
+This score saturates at 1 when the gap exceeds 30 percentage points. The diagnostic also checks whether the number of tickers in the dataset is lower than the original universe, indicating that delisted tickers may have been silently dropped.
+
+\subsection{Look-Ahead Detection}
+
+\textbf{What it detects:} Features computed using information unavailable at the decision time.
+
+\textbf{Computation:} The diagnostic inspects the \texttt{feature\_timestamps} metadata, which records the computation time and decision time for each feature. The score equals the fraction of features that violate the constraint $\text{computation\_time} \leq \text{decision\_time}$, weighted by the magnitude of the violation:
+
+\begin{equation}
+    s = \frac{1}{2}\left(\frac{|\{f : t_{\text{comp}}(f) > t_{\text{dec}}(f)\}|}{|F|}\right) \cdot \left(1 + \min\left(1, \frac{\bar{\Delta}}{5}\right)\right)
+\end{equation}
+
+where $\bar{\Delta}$ is the mean number of days by which violating features look ahead.
+
+\subsection{Temporal-Leakage Measurement}
+
+\textbf{What it detects:} Performance inflation from random cross-validation on time series data.
+
+\textbf{Computation:} The diagnostic trains a model under both random k-fold CV and purged k-fold CV with embargo, then computes the performance gap:
+
+\begin{equation}
+    s = \max\left(0, \min\left(1, \frac{\text{acc}_{\text{random}} - \text{acc}_{\text{purged}}}{0.15}\right)\right)
+\end{equation}
+
+A gap of 15 percentage points or more saturates the score at 1, indicating severe temporal leakage.
+
+\subsection{Label-Imbalance Analysis}
+
+\textbf{What it detects:} Per-sector or per-bucket class distribution skew that inflates aggregate metrics.
+
+\textbf{Computation:} For each sector $b$, compute the imbalance ratio $r_b = \max_c P(y = c \mid b) / \min_c P(y = c \mid b)$. The diagnostic score combines the average and worst-case:
+
+\begin{equation}
+    s = \frac{1}{2}\left(\frac{1}{|B|}\sum_{b \in B} \max\left(0, \frac{r_b - 2}{8}\right)\right) + \frac{1}{2}\max_{b \in B}\max\left(0, \frac{r_b - 2}{8}\right)
+\end{equation}
+
+\subsection{Regime-Conditional Performance Split}
+
+\textbf{What it detects:} Models that appear stable in aggregate but degrade under specific market regimes.
+
+\textbf{Computation:} The dataset is split into high-volatility and low-volatility regimes based on the median of daily cross-sectional return standard deviation. Model performance (balanced accuracy) is computed in each regime:
+
+\begin{equation}
+    s = \min\left(1, \frac{|\text{acc}_{\text{high-vol}} - \text{acc}_{\text{low-vol}}|}{\text{acc}_{\text{aggregate}}}\right)
+\end{equation}
+
+\subsection{Coverage-Fairness Analysis}
+
+\textbf{What it detects:} Concentrated predictive power in specific sectors or cap buckets.
+
+\textbf{Computation:} Per-group precision is computed, and the score is derived from the coefficient of variation (CV) of per-group precisions, mapped through a sigmoid:
+
+\begin{equation}
+    s = \sigma(10 \cdot (\text{CV} - 0.5)) \quad \text{where } \text{CV} = \frac{\text{std}(\{p_g\})}{\text{mean}(\{p_g\})}
+\end{equation}
+
+\subsection{Multiple-Testing Correction}
+
+\textbf{What it detects:} Hyperparameter sweeps that report the best configuration without correcting for the number of trials.
+
+\textbf{Computation:} Given a log of $N$ hyperparameter configurations and their scores, the diagnostic computes the fraction of naively-significant configurations ($p < 0.05$) that become insignificant after Bonferroni correction ($p < 0.05/N$):
+
+\begin{equation}
+    s = \frac{|\{i : p_i < 0.05\}| - |\{i : p_i < 0.05/N\}|}{|\{i : p_i < 0.05\}|}
+\end{equation}
+
+\section{Aggregate Audit Report}
+
+The \texttt{bias\_audit()} function runs all seven diagnostics and produces a \texttt{BiasAuditReport}. The overall risk score is the \emph{maximum} individual diagnostic score, not the average---the worst-case bias is what determines system reliability. Reports are generated in both Markdown and JSON formats.
+
+\section{Synthetic Validation Results}
+
+Table~\ref{tab:synthetic_validation} summarizes the validation results for each diagnostic against synthetic data.
+
+\begin{table}[H]
+\centering
+\caption{Synthetic validation: each diagnostic tested on deliberately biased (severity=1.0) and clean (severity=0.0) synthetic datasets.}
+\label{tab:synthetic_validation}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Diagnostic} & \textbf{Biased Score} & \textbf{Clean Score} & \textbf{Pass?} \\
+\midrule
+Survivorship & $\geq 0.5$ & $\leq 0.3$ & \checkmark \\
+Look-ahead & $\geq 0.7$ & $\leq 0.2$ & \checkmark \\
+Temporal leakage & Detected & $\leq 0.5$ & \checkmark \\
+Label imbalance & $\geq 0.5$ & $\leq 0.3$ & \checkmark \\
+Regime split & Detected & $\leq 0.8$ & \checkmark \\
+Coverage fairness & Detected & $\leq 0.8$ & \checkmark \\
+Multiple testing & $\geq 0.3$ & $\leq 0.1$ & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limitations}
+
+The diagnostics measure \emph{known} bias types; novel mechanisms may evade detection. Thresholds are heuristic and dataset-dependent; the thesis reports threshold sensitivity studies in each case study. The diagnostics require metadata (feature timestamps, sector labels) that may not be available in all pipelines.

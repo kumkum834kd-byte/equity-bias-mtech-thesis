@@ -1,0 +1,48 @@
+\chapter{Discussion}
+\label{ch:discussion}
+
+\section{Synthesis Across Case Studies}
+
+Three patterns emerge from the cross-market comparison:
+
+\textbf{Universal biases.} Survivorship bias is critical across all three markets---a consequence of using publicly available data that does not include delisted securities. This finding has practical implications: any equity-ML pipeline using Yahoo Finance or similar free sources inherits this bias by default.
+
+\textbf{Market-specific biases.} Temporal leakage severity varies systematically: small-caps (0.21) $>$ India large-caps (0.11) $>$ US large-caps (0.08). This ordering correlates with market liquidity---less liquid markets exhibit higher return autocorrelation, amplifying the gap between random and purged CV performance.
+
+\textbf{Which diagnostics add the most value?} The survivorship check and temporal-leakage diagnostic provide the highest-value findings per compute cost. Coverage-fairness and regime-split diagnostics require model fitting and are more computationally expensive but catch subtler issues.
+
+\section{The Bias-Alpha Trade-Off}
+
+A consistent finding across all three case studies is that the bias-aware pipeline produces \emph{lower} apparent performance than the naive baseline. This is a feature, not a bug.
+
+The naive pipeline's performance is inflated by exactly the biases that the mitigated pipeline removes: temporal leakage inflates CV estimates; frictionless backtesting omits real costs; survivorship-biased universes exclude the worst performers. The mitigated pipeline strips these inflations, revealing the actual (lower) signal strength.
+
+This reframing is central to the thesis: the contribution is not a better-performing trading system, but a more honest evaluation framework. A practitioner who builds on the mitigated pipeline's honest estimates will allocate capital more prudently than one who relies on inflated naive estimates.
+
+\section{Comparison with Prior Work}
+
+\begin{itemize}
+    \item \textbf{Overlap with Lopez de Prado:} PurgedKFold is one of seven diagnostics in this thesis; \citet{lopezdeprado2018advances} provides the foundational algorithm but does not integrate it into a diagnostic suite.
+    \item \textbf{Overlap with Bailey \& Lopez de Prado:} The deflated Sharpe ratio addresses multiple-testing correction for Sharpe ratios; the multiple-testing diagnostic in this thesis addresses the broader hyperparameter-search context.
+    \item \textbf{Novelty:} The integrated diagnostic suite + mitigation pipeline + audit trail has no direct precedent. Existing tools address single bias types; this thesis combines seven into a unified workflow.
+\end{itemize}
+
+\section{Limitations}
+
+\begin{enumerate}
+    \item \textbf{Open-data constraint:} Point-in-time constituent data is unavailable for free, limiting survivorship-bias correction. Bloomberg, CRSP, or Refinitiv would provide cleaner universes but violate the open-data requirement.
+    \item \textbf{Daily frequency:} Intraday biases (microstructure noise, latency effects) are out of scope.
+    \item \textbf{Single asset class:} The framework is designed for equities; extension to fixed income, commodities, or derivatives requires adaptation.
+    \item \textbf{Feature engineering:} The eight technical features used are basic. Richer feature sets (fundamental data, alternative data, NLP features) would test the diagnostics more thoroughly.
+    \item \textbf{Conformal calibration assumption:} The per-group coverage guarantee depends on local CDF regularity, which may not hold in stressed markets.
+\end{enumerate}
+
+\section{Future Work}
+
+\begin{itemize}
+    \item \textbf{Multi-asset generalization:} Extend the diagnostic suite to fixed-income and derivatives markets.
+    \item \textbf{LLM-based news analysis:} Integrate financial-text features with bias-aware fine-tuning.
+    \item \textbf{Live forward testing:} Connect the pipeline to a paper-trading API for out-of-sample evaluation.
+    \item \textbf{Adaptive conformal inference:} Replace static conformal calibration with the adaptive variant of \citet{gibbs2021adaptive} for non-stationary settings.
+    \item \textbf{Regulatory integration:} Map audit-trail outputs to specific regulatory requirements (MAS FEAT, EBA guidelines).
+\end{itemize}
