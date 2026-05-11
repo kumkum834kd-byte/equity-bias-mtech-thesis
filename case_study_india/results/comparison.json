@@ -1,0 +1,42 @@
+{
+  "market": "india_large_cap",
+  "bias_scores": {
+    "survivorship_bias": {
+      "before": 1.0,
+      "after": 1.0,
+      "delta": 0.0
+    },
+    "lookahead_bias": {
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    "temporal_leakage": {
+      "before": 0.1065,
+      "after": 0.0,
+      "delta": 0.1065
+    },
+    "label_imbalance": {
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    "regime_split": {
+      "before": 0.0043,
+      "after": 0.0007,
+      "delta": 0.0036
+    },
+    "coverage_fairness": {
+      "before": 0.0084,
+      "after": 0.0083,
+      "delta": 0.0001
+    },
+    "multiple_testing": {
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    }
+  },
+  "baseline_sharpe": -5.0301,
+  "mitigated_sharpe": -4.458
+}

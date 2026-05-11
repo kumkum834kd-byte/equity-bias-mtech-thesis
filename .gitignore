@@ -1,0 +1,77 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+MANIFEST
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.tox/
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_meta
+
+# Data — never commit raw data files. The Manifest + data scripts re-create them.
+data/**/*.parquet
+data/**/*.csv
+data/**/*.json
+!data/MANIFEST.json
+!data/CHECKSUMS.json
+!data/**/PROVENANCE.md
+!data/**/*.gitkeep
+
+# Runs / outputs — only summary .md and .csv are committed
+runs/**/*.parquet
+runs/**/*.pkl
+runs/**/*.joblib
+runs/**/*.png
+runs/**/*.pdf
+!runs/**/SUMMARY.md
+!runs/**/results_summary.csv
+
+# Logs
+logs/
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Thesis build artifacts
+thesis/main.aux
+thesis/main.log
+thesis/main.out
+thesis/main.bbl
+thesis/main.blg
+thesis/main.toc
+thesis/main.lof
+thesis/main.lot
+thesis/main.synctex.gz
+thesis/main.fls
+thesis/main.fdb_latexmk
+
+# Environment / secrets
+.env
+*.key
+*.pem
+
+# Scratch
+scratch/

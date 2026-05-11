@@ -1,0 +1,40 @@
+{
+  "market": "smallcap",
+  "bias_scores": {
+    "survivorship_bias": {
+      "before": 1.0,
+      "after": 1.0,
+      "delta": 0.0
+    },
+    "lookahead_bias": {
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    "temporal_leakage": {
+      "before": 0.2089,
+      "after": 0.0,
+      "delta": 0.2089
+    },
+    "label_imbalance": {
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    "regime_split": {
+      "before": 0.0109,
+      "after": 0.0054,
+      "delta": 0.0055
+    },
+    "coverage_fairness": {
+      "before": 0.0105,
+      "after": 0.0091,
+      "delta": 0.0014
+    },
+    "multiple_testing": {
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    }
+  }
+}

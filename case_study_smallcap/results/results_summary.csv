@@ -1,0 +1,8 @@
+diagnostic,before,after,delta
+survivorship_bias,1.0,1.0,0.0
+lookahead_bias,0.0,0.0,0.0
+temporal_leakage,0.2089,0.0,0.2089
+label_imbalance,0.0,0.0,0.0
+regime_split,0.0109,0.0054,0.0055
+coverage_fairness,0.0105,0.0091,0.0014
+multiple_testing,0.0,0.0,0.0

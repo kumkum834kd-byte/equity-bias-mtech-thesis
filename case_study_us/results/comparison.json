@@ -1,0 +1,54 @@
+{
+  "market": "us_large_cap",
+  "baseline": {
+    "sharpe_frictionless": -0.4516,
+    "sharpe_realistic": -1.7122,
+    "max_drawdown": -0.9994
+  },
+  "mitigated": {
+    "sharpe_realistic": -2.5142,
+    "sharpe_ci": [
+      -2.9652,
+      -2.0422
+    ],
+    "max_drawdown": -0.9997
+  },
+  "bias_scores": {
+    "survivorship_bias": {
+      "before": 0.8072,
+      "after": 0.8072,
+      "delta": 0.0
+    },
+    "lookahead_bias": {
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    "temporal_leakage": {
+      "before": 0.0829,
+      "after": 0.0,
+      "delta": 0.0829
+    },
+    "label_imbalance": {
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    "regime_split": {
+      "before": 0.0195,
+      "after": 0.0006,
+      "delta": 0.0189
+    },
+    "coverage_fairness": {
+      "before": 0.0096,
+      "after": 0.0088,
+      "delta": 0.0008
+    },
+    "multiple_testing": {
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    }
+  },
+  "n_diagnostics_improved_by_0.3": 0
+}

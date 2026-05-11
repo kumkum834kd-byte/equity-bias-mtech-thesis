@@ -1,0 +1,29 @@
+{
+  "pipeline": "naive_baseline",
+  "market": "india_large_cap",
+  "n_train": 111021,
+  "n_test": 47581,
+  "frictionless": {
+    "sharpe_ratio": -3.3172,
+    "sharpe_ci_95": [
+      -3.892,
+      -2.7483
+    ],
+    "max_drawdown": -1.0,
+    "annual_return": -0.6185,
+    "total_trades": 47581,
+    "total_cost_bps": 0.0
+  },
+  "realistic_cost": {
+    "sharpe_ratio": -5.0301,
+    "sharpe_ci_95": [
+      -5.5893,
+      -4.4417
+    ],
+    "max_drawdown": -1.0,
+    "annual_return": -0.7651,
+    "total_trades": 47581,
+    "total_cost_bps": 64843.61
+  },
+  "seed": 0
+}

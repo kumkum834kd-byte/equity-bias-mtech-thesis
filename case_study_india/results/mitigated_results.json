@@ -1,0 +1,254 @@
+{
+  "pipeline": "bias_aware_mitigated",
+  "market": "india_large_cap",
+  "backtest": {
+    "sharpe_ratio": -4.458,
+    "sharpe_ci_95": [
+      -4.9204,
+      -4.0031
+    ],
+    "max_drawdown": -1.0,
+    "annual_return": -0.5168,
+    "total_trades": 31721,
+    "total_cost_bps": 31627.08
+  },
+  "bias_audit": {
+    "overall_risk_score": 1.0,
+    "diagnostics": [
+      {
+        "name": "survivorship_bias",
+        "score": 1.0,
+        "severity": "critical",
+        "threshold_warning": 0.3,
+        "threshold_critical": 0.6,
+        "details": {
+          "fraction_still_listed": 1.0,
+          "expected_surviving": 0.5711,
+          "gap": 0.4289,
+          "delist_rate_assumed": 0.04,
+          "span_years": 13.7,
+          "n_tickers": 48
+        },
+        "recommendation": "Augment universe with delisted-security data from CRSP, NSE/BSE archives; if unavailable, disclose survivorship caveat in all results."
+      },
+      {
+        "name": "lookahead_bias",
+        "score": 0.0,
+        "severity": "clean",
+        "threshold_warning": 0.3,
+        "threshold_critical": 0.6,
+        "details": {
+          "n_features": 8,
+          "n_leaking": 0,
+          "leaking_features": []
+        },
+        "recommendation": "Re-engineer feature pipeline to track computation time per feature; assert comp_time <= decision_time in unit tests."
+      },
+      {
+        "name": "temporal_leakage",
+        "score": 0.0,
+        "severity": "clean",
+        "threshold_warning": 0.3,
+        "threshold_critical": 0.6,
+        "details": {
+          "error": "Cannot clone object '<equity_bias_mitigation.ensemble.DiverseEnsemble object at 0x7fd3cd503eb0>' (type <class 'equity_bias_mitigation.ensemble.DiverseEnsemble'>): it does not seem to be a scikit-learn estimator as it does not implement a 'get_params' method."
+        },
+        "recommendation": "Diagnostic temporal_leakage failed; investigate error."
+      },
+      {
+        "name": "label_imbalance",
+        "score": 0.0,
+        "severity": "clean",
+        "threshold_warning": 0.3,
+        "threshold_critical": 0.6,
+        "details": {
+          "per_sector": {
+            "Energy": {
+              "n_samples": 16732,
+              "class_ratio": 1.11,
+              "class_distribution": {
+                "1": 0.5259,
+                "0": 0.4741
+              }
+            },
+            "Industrials": {
+              "n_samples": 6778,
+              "class_ratio": 1.14,
+              "class_distribution": {
+                "1": 0.5326,
+                "0": 0.4674
+              }
+            },
+            "Healthcare": {
+              "n_samples": 16945,
+              "class_ratio": 1.17,
+              "class_distribution": {
+                "1": 0.5402,
+                "0": 0.4598
+              }
+            },
+            "Basic Materials": {
+              "n_samples": 23720,
+              "class_ratio": 1.14,
+              "class_distribution": {
+                "1": 0.5331,
+                "0": 0.4669
+              }
+            },
+            "Financial Services": {
+              "n_samples": 30036,
+              "class_ratio": 1.2,
+              "class_distribution": {
+                "1": 0.5457,
+                "0": 0.4543
+              }
+            },
+            "Consumer Cyclical": {
+              "n_samples": 20334,
+              "class_ratio": 1.19,
+              "class_distribution": {
+                "1": 0.5444,
+                "0": 0.4556
+              }
+            },
+            "Communication Services": {
+              "n_samples": 3389,
+              "class_ratio": 1.1,
+              "class_distribution": {
+                "1": 0.524,
+                "0": 0.476
+              }
+            },
+            "Consumer Defensive": {
+              "n_samples": 16944,
+              "class_ratio": 1.18,
+              "class_distribution": {
+                "1": 0.5411,
+                "0": 0.4589
+              }
+            },
+            "Technology": {
+              "n_samples": 16946,
+              "class_ratio": 1.23,
+              "class_distribution": {
+                "1": 0.5515,
+                "0": 0.4485
+              }
+            },
+            "Utilities": {
+              "n_samples": 6778,
+              "class_ratio": 1.05,
+              "class_distribution": {
+                "1": 0.5127,
+                "0": 0.4873
+              }
+            }
+          },
+          "worst_sector": "Technology",
+          "worst_ratio": 1.23,
+          "avg_ratio": 1.15
+        },
+        "recommendation": "Apply class-weighting or per-bucket resampling; report per-bucket metrics rather than aggregate accuracy."
+      },
+      {
+        "name": "regime_split",
+        "score": 0.0007,
+        "severity": "clean",
+        "threshold_warning": 0.3,
+        "threshold_critical": 0.6,
+        "details": {
+          "high_vol_accuracy": 0.4997,
+          "low_vol_accuracy": 0.5001,
+          "aggregate_accuracy": 0.4999,
+          "performance_gap": 0.0004,
+          "n_high_vol": 31601,
+          "n_low_vol": 31840
+        },
+        "recommendation": "Train regime-conditional models or report per-regime metrics. If the strategy works only in one regime, label it appropriately."
+      },
+      {
+        "name": "coverage_fairness",
+        "score": 0.0083,
+        "severity": "clean",
+        "threshold_warning": 0.3,
+        "threshold_critical": 0.6,
+        "details": {
+          "per_group": {
+            "Basic Materials": {
+              "n_samples": 10167,
+              "precision": 0.5298,
+              "hit_rate": 0.5298
+            },
+            "Consumer Cyclical": {
+              "n_samples": 10167,
+              "precision": 0.5494,
+              "hit_rate": 0.5495
+            },
+            "Consumer Defensive": {
+              "n_samples": 6777,
+              "precision": 0.5454,
+              "hit_rate": 0.5451
+            },
+            "Energy": {
+              "n_samples": 6778,
+              "precision": 0.5254,
+              "hit_rate": 0.5254
+            },
+            "Financial Services": {
+              "n_samples": 5829,
+              "precision": 0.5281,
+              "hit_rate": 0.528
+            },
+            "Healthcare": {
+              "n_samples": 3389,
+              "precision": 0.5448,
+              "hit_rate": 0.5441
+            },
+            "Industrials": {
+              "n_samples": 3389,
+              "precision": 0.5303,
+              "hit_rate": 0.5302
+            },
+            "Technology": {
+              "n_samples": 10167,
+              "precision": 0.5446,
+              "hit_rate": 0.5443
+            },
+            "Utilities": {
+              "n_samples": 6778,
+              "precision": 0.5124,
+              "hit_rate": 0.5121
+            }
+          },
+          "mean_precision": 0.5345,
+          "std_precision": 0.0115,
+          "coefficient_of_variation": 0.0216
+        },
+        "recommendation": "Apply per-group conformal calibration (Mondrian); report per-group metrics; consider rebalancing confidence across groups."
+      },
+      {
+        "name": "multiple_testing",
+        "score": 0.0,
+        "severity": "clean",
+        "threshold_warning": 0.3,
+        "threshold_critical": 0.6,
+        "details": {
+          "n_configs": 1,
+          "note": "single config, no multiple testing issue"
+        },
+        "recommendation": "No correction needed for single configuration."
+      }
+    ]
+  },
+  "n_audit_records": 31721,
+  "config": {
+    "n_splits": 5,
+    "embargo_pct": 0.02,
+    "label_horizon": 5,
+    "cost_bps": 15,
+    "slippage_bps": 10,
+    "aggregation": "median",
+    "alpha": 0.1,
+    "random_state": 0
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "pipeline": "naive_baseline",
+  "market": "us_large_cap",
+  "n_train": 120572,
+  "n_test": 51675,
+  "frictionless": {
+    "sharpe_ratio": -0.4516,
+    "sharpe_ci_95": [
+      -0.9854,
+      0.1304
+    ],
+    "max_drawdown": -0.9806,
+    "annual_return": -0.1567,
+    "total_trades": 51675,
+    "total_cost_bps": 0.0
+  },
+  "realistic_cost": {
+    "sharpe_ratio": -1.7122,
+    "sharpe_ci_95": [
+      -2.2444,
+      -1.1643
+    ],
+    "max_drawdown": -0.9994,
+    "annual_return": -0.4123,
+    "total_trades": 51675,
+    "total_cost_bps": 49457.18
+  },
+  "seed": 0
+}
