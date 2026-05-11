@@ -48,6 +48,7 @@ class Dataset:
     metadata: dict = field(default_factory=dict)
     feature_timestamps: pd.DataFrame | None = None
     ticker_info: pd.DataFrame | None = None
+    _merged: pd.DataFrame | None = field(default=None, repr=False)
 
     @property
     def n_tickers(self) -> int:
