@@ -18,7 +18,7 @@ The pipeline follows five principles: (1) no random CV on time series; (2) diver
 
 \subsection{Purged K-Fold with Embargo}
 
-The \texttt{PurgedKFold} implementation follows \citet{lopezdeprado2018advances}, Chapter~7. For each test fold, training samples are removed if their labels overlap the test period. An embargo gap is added after the test period to prevent leakage from autocorrelated residuals.
+The \texttt{PurgedKFold} implementation follows Lopez de Prado~\cite{lopezdeprado2018advances}, Chapter~7. For each test fold, training samples are removed if their labels overlap the test period. An embargo gap is added after the test period to prevent leakage from autocorrelated residuals.
 
 \begin{definition}[Purging constraint]
 For test indices $\mathcal{T}$ and train indices $\mathcal{R}$, the purging constraint requires: for all $i \in \mathcal{T}$, $j \in \mathcal{R}$: $|t_j - t_i| > \text{embargo}$ and the label windows of $i$ and $j$ do not overlap.
@@ -85,27 +85,26 @@ When a leaf group has fewer than $n_{\min} = 20$ calibration samples or fails th
 
 The per-group coverage guarantee is assumption-dependent:
 
-\begin{theorem}[Per-group coverage, informal]
+\textbf{Remark (per-group coverage bound).}
 Under local-Lipschitz CDF regularity of the conformity score distribution within each group, per-group coverage satisfies:
 \begin{equation}
     P(y \in \hat{C}_k(x) \mid x \in \text{group}_k) \geq (1 - \alpha) - L_k(1 - \lambda_k)|\hat{q}_k - \hat{q}_{\text{parent}}|
 \end{equation}
-where $L_k$ is the local Lipschitz constant, $\lambda_k$ is the effective sample fraction, and $\hat{q}_k, \hat{q}_{\text{parent}}$ are group and parent quantiles.
-\end{theorem}
+where $L_k$ is the local Lipschitz constant of the CDF within group $k$ (not empirically measured in this thesis), $\lambda_k = n_k / n$ is the group's sample fraction, and $\hat{q}_k, \hat{q}_{\text{parent}}$ are group and parent conformity-score quantiles. This bound is adapted from the conformal prediction literature; we include it to motivate the hierarchical fallback design rather than as a verified guarantee.
 
-This is \emph{not} a distribution-free guarantee. The KS-gate check provides a runtime test of whether the assumption holds; when it fails, the fallback mechanism is triggered.
+This is \emph{not} a distribution-free guarantee. The KS-gate check provides a practical runtime test of whether the group's conformity scores are sufficiently well-behaved; when the KS distance exceeds 0.15, the fallback mechanism is triggered.
 
 \section{Intervention-Consistency Checks}
 
 For each candidate signal, three permutation tests are applied:
 
 \begin{enumerate}
-    \item \textbf{Top-k permutation null:} Randomly permute the top-$k$ most important features (by SHAP or feature importance). If the signal is genuine, it should significantly weaken.
+    \item \textbf{Top-k permutation null:} Randomly permute the top-$k$ most important features (by SHapley Additive exPlanations (SHAP) values or feature importance). If the signal is genuine, it should significantly weaken.
     \item \textbf{Bottom-k placebo null:} Permute the least important features. The signal should remain stable.
     \item \textbf{Time-shuffle null:} Shuffle the temporal order within rolling windows. If the signal survives, it may not be exploiting the intended temporal structure.
 \end{enumerate}
 
-A signal is ``authentic'' if top-k permutation drops the signal by $\geq 2\sigma$, bottom-k permutation preserves it within $1\sigma$, and time-shuffle drops it by $\geq 1\sigma$.
+A signal is ``authentic'' if top-k permutation drops the signal by $\geq 2\sigma$, bottom-k permutation preserves it within $1\sigma$, and time-shuffle drops it by $\geq 1\sigma$, where $\sigma$ is the standard deviation of the ensemble's predicted probability across 100 bootstrap permutation resamples.
 
 \section{Audit Trail}
 
@@ -122,7 +121,7 @@ The \texttt{CapacityAwareBacktester} implements walk-forward backtesting with re
     \item Gross exposure cap: portfolio-level leverage constraint.
 \end{itemize}
 
-All backtest results include bootstrap confidence intervals (1000 resamples) for the Sharpe ratio.
+All backtest results include bootstrap confidence intervals (1,000 resamples) for the Sharpe ratio.
 
 \section{End-to-End Pipeline}
 

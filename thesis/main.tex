@@ -175,7 +175,7 @@ IITP002372
 \addcontentsline{toc}{chapter}{CERTIFICATE}
 \begin{singlespace}
 
-This is to certify that the thesis entitled ``BIAS DETECTION AND MITIGATION IN MACHINE LEARNING BASED EQUITY DECISION SYSTEMS'', submitted by Kum Kum Das (Roll No: IITP002372) to Indian Institute of Technology Patna, is a record of bonafide research work under my supervision and I consider it worthy of consideration for the degree of Master of Technology of this Institute. This work or a part has not been submitted to any university/institution for the award of degree/diploma. The thesis is free from plagiarized material.
+This is to certify that the thesis entitled ``BIAS DETECTION AND MITIGATION IN MACHINE LEARNING BASED EQUITY DECISION SYSTEMS'', submitted by Kum Kum Das (Roll No: IITP002372) to Indian Institute of Technology Patna, is a record of bona fide research work under my supervision and I consider it worthy of consideration for the degree of Master of Technology of this Institute. This work or a part has not been submitted to any university/institution for the award of degree/diploma. The thesis is free from plagiarized material.
 
 \vspace{3cm}
 
@@ -263,7 +263,8 @@ ML & Machine Learning \\
 CV & Cross-Validation \\
 OHLCV & Open, High, Low, Close, Volume \\
 KS & Kolmogorov--Smirnov \\
-AUC & Area Under the Curve \\
+DJIA & Dow Jones Industrial Average \\
+F\&O & Futures and Options \\
 GBM & Gradient Boosted Machine \\
 RF & Random Forest \\
 MLP & Multilayer Perceptron \\
@@ -274,8 +275,6 @@ bps & Basis Points \\
 CI & Confidence Interval \\
 FDR & False Discovery Rate \\
 EPS & Earnings Per Share \\
-ROE & Return on Equity \\
-GICS & Global Industry Classification Standard \\
 $s$ & Bias diagnostic score, $s \in [0, 1]$ \\
 $\alpha$ & Conformal prediction miscoverage level \\
 $r_{\text{delist}}$ & Annual delisting rate \\
@@ -295,7 +294,7 @@ The primary contribution is an open-source Python diagnostic package that measur
 
 The secondary contribution is a bias-aware mitigation pipeline integrating time-respecting cross-validation (purged k-fold with embargo), a diverse four-architecture ensemble with self-exclusion validation, per-sector conformal calibration with hierarchical fallback, intervention-consistency checks, and a complete audit trail per decision. The pipeline is evaluated through three case studies---US large-caps (S\&P 500), Indian large-caps (NIFTY 50), and small-caps---comparing naive baselines against the bias-aware pipeline.
 
-Results show that all seven diagnostics produce higher scores on biased synthetic data than on clean data, with five of seven achieving biased scores above 0.5 and all seven producing clean scores below 0.2. On real-world data, the mitigation pipeline eliminates temporal leakage across all three markets while producing honestly-reported out-of-sample results with realistic transaction costs. A key finding is that temporal leakage severity scales with feature complexity: adding fundamental and sentiment features increases the leakage score from 0.08 to 0.46, demonstrating that the diagnostic suite is most valuable in complex, multi-source pipelines. Cross-market analysis reveals that temporal leakage severity varies inversely with market liquidity (US: 0.08, India: 0.11, Small-Cap: 0.21), while survivorship bias is critical across all open-data markets.
+Results show that all seven diagnostics produce higher scores on biased synthetic data than on clean data, with five of seven achieving biased scores above 0.5 and all seven producing clean scores below 0.2. On real-world data, the mitigation pipeline reduces temporal leakage across all three markets while producing honestly-reported out-of-sample results with realistic transaction costs. All 5-day-horizon case studies produce negative realistic-cost Sharpe ratios ($-1.71$ to $-9.88$), reflecting the well-known difficulty of short-horizon equity direction prediction; a 20-day-horizon experiment confirms weak positive frictionless signal ($+1.23$) consumed by transaction costs. The contribution is the measured gap between naive and bias-corrected evaluation. A key finding is that temporal leakage severity scales with feature complexity in the US case study: adding fundamental and sentiment features increases the leakage score from 0.08 to 0.46, suggesting that the diagnostic suite is most valuable in complex, multi-source pipelines. Cross-market analysis reveals that temporal leakage severity varies inversely with market liquidity (US: 0.08, India: 0.11, Small-Cap: 0.21), while survivorship bias is pervasive across all open-data markets.
 
 \textbf{Disclaimer:} This thesis is a research artifact and does not constitute investment advice.
 

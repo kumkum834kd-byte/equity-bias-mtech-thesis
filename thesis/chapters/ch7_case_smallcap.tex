@@ -68,7 +68,7 @@ The mitigated pipeline eliminates temporal leakage ($0.21 \to 0.00$)---the large
 
 \section{Drift Detection}
 
-The \texttt{DriftMonitor} applies rolling Kolmogorov-Smirnov tests (window size = 60 days, step = 20 days) to detect feature distribution changes over time (Figure~\ref{fig:drift_detection}). Key findings:
+The \texttt{DriftMonitor} applies rolling Kolmogorov--Smirnov tests (window size = 60 days, step = 20 days) to detect feature distribution changes over time (Figure~\ref{fig:drift_detection}). Key findings:
 
 \begin{itemize}
     \item The mean max KS statistic across windows is 0.81, indicating pervasive distribution shift in small-cap features over the 2015--2023 period.
@@ -114,6 +114,6 @@ The small-cap case study reveals the limits of the diagnostic framework:
 \begin{itemize}
     \item Survivorship bias cannot be mitigated without access to delisted-security data, which is often unavailable for Indian small-caps.
     \item Conformal calibration fallback is triggered frequently due to sparse sector-cap-liquidity groups in small-cap data. Many leaf groups fall back to the global quantile.
-    \item The drift monitor detects regime changes but does not automatically adapt the model. The concept drift literature\cite{gama2014survey} and adaptive conformal inference~\cite{gibbs2021adaptive} offer promising directions for future work.
+    \item The drift monitor detects regime changes but does not automatically adapt the model. The concept drift literature~\cite{gama2014survey} and adaptive conformal inference~\cite{gibbs2021adaptive} offer promising directions for future work.
     \item The deeply negative Sharpe ratios across all pipelines suggest that daily-frequency next-5-day-direction prediction with simple features is not a viable strategy for small-caps. The contribution remains the bias-reduction methodology, not alpha generation.
 \end{itemize}

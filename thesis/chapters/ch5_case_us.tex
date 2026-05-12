@@ -89,7 +89,7 @@ This finding demonstrates that \emph{the bias diagnostic becomes more valuable a
 
 The bias-aware pipeline uses purged 5-fold CV with 2\% embargo, a diverse ensemble (LogReg, LightGBM, RF, MLP) with median aggregation, per-sector conformal calibration ($\alpha = 0.1$), intervention-consistency checks, and a capacity-aware backtest at 10~bps round-trip cost with 5~bps slippage.
 
-\textbf{Backtest performance:} Sharpe ratio of $-2.51$ (95\% CI: $[-2.97, -2.04]$). Temporal leakage reduced from 0.08 to 0.00.
+\textbf{Backtest performance:} The naive baseline produces a realistic-cost Sharpe of $-1.71$ (95\% CI: $[-2.24, -1.16]$); the mitigated pipeline produces $-2.51$ (95\% CI: $[-2.97, -2.04]$). Temporal leakage reduced from 0.08 to 0.00. Note: this reduction is partly by construction---the mitigated pipeline uses purged k-fold CV, which is also the reference method in the leakage diagnostic. The informative quantity is the pre-mitigation score (0.08), which measures the inflation that random CV introduces. See Section~\ref{sec:honest_framing} for discussion.
 
 \textbf{Note on drawdowns:} The deeply negative Sharpe ratios and near-total drawdowns across all pipelines reflect the difficulty of next-5-day direction prediction with simple technical features---not a failure of the mitigation framework. Daily-frequency binary direction prediction on equity indices is widely known to be near-random; the expected Sharpe for a random signal after transaction costs is strongly negative. The thesis evaluates the \emph{relative} bias reduction between pipelines on the same task, not the absolute profitability of the strategy.
 
@@ -122,6 +122,7 @@ With 16 features, the mitigated pipeline produces a Sharpe ratio of $-2.76$. Tem
 \end{table}
 
 \section{Honest Framing}
+\label{sec:honest_framing}
 
 The mitigated pipeline produces negative Sharpe ratios in both feature configurations. This is the expected outcome, not a failure:
 
@@ -133,7 +134,7 @@ The mitigated pipeline produces negative Sharpe ratios in both feature configura
 
 \section{Longer-Horizon Experiment (20-Day)}
 
-The case studies in Sections~5.2--5.5 use a 5-day prediction horizon, which produces near-random signals and deeply negative Sharpe ratios. To test whether the diagnostic framework operates meaningfully on a pipeline with non-trivial predictive power, we repeat the US experiment with a 20-day (monthly) label horizon.
+The preceding sections use a 5-day prediction horizon, which produces near-random signals and deeply negative Sharpe ratios. To test whether the diagnostic framework operates meaningfully on a pipeline with non-trivial predictive power, we repeat the US experiment with a 20-day (monthly) label horizon.
 
 \begin{table}[H]
 \centering
@@ -168,14 +169,15 @@ The case studies in Sections~5.2--5.5 use a 5-day prediction horizon, which prod
     \item \textbf{Costs consume the signal:} After realistic transaction costs (15~bps), the naive Sharpe drops to $-0.001$---essentially zero. The signal is real but too thin to trade profitably.
     \item \textbf{Temporal leakage is eliminated:} The mitigated pipeline reduces temporal leakage from 0.09 to 0.00, consistent with all other experiments.
     \item \textbf{Mitigated Sharpe is honestly negative:} The mitigated Sharpe of $-0.51$ (CI: $[-1.02, +0.05]$) is worse than the naive baseline's near-zero, because the naive baseline benefits from temporal leakage inflation. The confidence interval includes zero, suggesting that the true signal---after proper evaluation---is indistinguishable from noise.
-    \item \textbf{The diagnostic reveals the truth:} The naive baseline's $+1.23$ frictionless Sharpe appears impressive but is inflated by temporal leakage (0.09) and unrealistic cost assumptions. The mitigated pipeline's honest $-0.51$ is the defensible number. A practitioner who deployed capital based on the $+1.23$ would be disappointed; one who saw the $-0.51$ would correctly abstain.
+    \item \textbf{The diagnostic reveals the truth:} The naive baseline's $+1.23$ frictionless Sharpe appears impressive but is partly attributable to temporal leakage (score 0.09, below the warning threshold but nonzero) and unrealistic cost assumptions. The mitigated pipeline's honest $-0.51$ is the more defensible number.
 \end{enumerate}
 
 This experiment demonstrates that the diagnostic framework operates meaningfully even when genuine signal is present---it separates the signal from the methodological inflation, producing an honest (if less flattering) assessment.
 
 \section{Feature-Complexity Effect}
+\label{sec:feature_complexity}
 
-The comparison between 8-feature and 16-feature results reveals an important pattern: \textbf{bias severity scales with feature complexity}. Simple technical features produce a temporal leakage score of 0.08; adding fundamentals and sentiment increases it to 0.46 (Figure~\ref{fig:feature_complexity}). This means the diagnostic suite is most valuable precisely when it is most needed---in complex, multi-source pipelines where overfitting risks are highest.
+The comparison between 8-feature and 16-feature results reveals an important pattern: in this case study, \textbf{bias severity scales with feature complexity}. Simple technical features produce a temporal leakage score of 0.08; adding fundamentals and sentiment increases it to 0.46 (Figure~\ref{fig:feature_complexity}). This suggests that the diagnostic suite is most valuable in complex, multi-source pipelines where overfitting risks are highest.
 
 \begin{figure}[H]
 \centering

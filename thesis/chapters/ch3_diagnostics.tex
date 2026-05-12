@@ -1,7 +1,7 @@
 \chapter{Bias Diagnostic Suite}
 \label{ch:diagnostics}
 
-This chapter presents the methodological core of the thesis: seven bias diagnostics, each measuring a specific bias type in an equity-ML pipeline. The diagnostics share a common interface and are validated against synthetic datasets with controlled bias injection.
+This chapter presents the methodological core of the thesis: seven bias diagnostics, each measuring a specific bias type in an equity-ML pipeline. The five bias categories from Chapter~\ref{ch:introduction} yield seven diagnostics: data-construction bias produces two (survivorship and look-ahead), evaluation-methodology bias produces two (temporal leakage and multiple testing), and the remaining three categories each produce one. The diagnostics share a common interface and are validated against synthetic datasets with controlled bias injection.
 
 \section{Design Principles}
 
@@ -45,7 +45,7 @@ where $\bar{\Delta}$ is the mean number of days by which violating features look
 
 \textbf{What it detects:} Performance inflation from random cross-validation on time series data.
 
-\textbf{Computation:} The diagnostic trains a model under both random k-fold CV and purged k-fold CV with embargo, then computes the performance gap:
+\textbf{Computation:} Using the same model class and hyperparameters as the input model, the diagnostic re-trains under both random k-fold CV and purged k-fold CV with embargo on the provided dataset, then computes the performance gap:
 
 \begin{equation}
     s = \max\left(0, \min\left(1, \frac{\text{acc}_{\text{random}} - \text{acc}_{\text{purged}}}{0.15}\right)\right)
@@ -109,7 +109,7 @@ report = bias_audit(model, ds)
 The output report identifies one critical issue:
 
 \begin{itemize}
-    \item \textbf{Survivorship = 0.81 (Critical):} 100\% of 50 tickers survive to the dataset end date. Expected surviving fraction over 14 years at 2\% annual delisting: $(1 - 0.02)^{14} = 0.75$. Gap = $1.00 - 0.75 = 0.25$, yielding score $0.25 / 0.3 = 0.81$. \emph{Action: the pipeline is trained on a survivorship-biased universe.}
+    \item \textbf{Survivorship = 0.81 (Critical):} 100\% of 50 tickers survive to the dataset end date. Expected surviving fraction at 2\% annual delisting over the dataset span ($T \approx 13.7$ years): $(1 - 0.02)^{13.7} \approx 0.758$. Gap $= 1.00 - 0.758 = 0.242$, yielding score $0.242 / 0.3 \approx 0.81$. \emph{Action: the pipeline is trained on a survivorship-biased universe.}
     \item \textbf{Temporal leakage = 0.08 (Clean):} Random 5-fold CV balanced accuracy = 0.513; purged CV = 0.501. Gap = $0.012 / 0.15 = 0.08$. Small leakage from return autocorrelation.
     \item \textbf{All other diagnostics = 0.00--0.02:} No look-ahead (features are properly timestamped), no label imbalance, minimal regime sensitivity.
 \end{itemize}
@@ -143,7 +143,9 @@ Multiple testing & 0.87 & 0.00 & \checkmark & \checkmark \\
 \end{tabular}
 \end{table}
 
-All seven diagnostics produce higher scores on biased data than on clean data, confirming directional sensitivity. Five of seven diagnostics achieve biased scores $\geq 0.5$; all seven produce clean scores $\leq 0.2$ except survivorship (0.18) and regime split (0.19). The diagnostics are conservative by design---they favor false positives over false negatives.
+All seven diagnostics produce higher scores on biased data than on clean data, confirming directional sensitivity. Five of seven diagnostics achieve biased scores $\geq 0.5$; all seven produce clean scores $\leq 0.2$, with survivorship (0.18) and regime split (0.19) closest to the threshold. The diagnostics are conservative by design---they favor false positives over false negatives.
+
+\textbf{Note on severity calibration.} Three diagnostics (survivorship: 0.72, look-ahead: 1.00, multiple testing: 0.87) reach the ``critical'' threshold ($s \geq 0.6$) on maximally biased synthetic data, while four do not. Regime split (0.41) and coverage fairness (0.32) are architecturally limited to warning-level scores because their bias signals are attenuated by aggregation across sectors and groups. These two diagnostics are designed as warning-level detectors; their value lies in flagging potential issues for further investigation rather than providing definitive bias identification. The synthetic validation uses fixed random seeds (seed=0) with single-run estimates; the scores are deterministic given the seed.
 
 \section{Validation Summary}
 
