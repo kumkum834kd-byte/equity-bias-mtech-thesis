@@ -1,0 +1,98 @@
+{
+  "type": "enhanced_real_data",
+  "data_source": "kaggle",
+  "n_tickers": 90,
+  "n_features": 16,
+  "feature_names": [
+    "ret_1d",
+    "ret_5d",
+    "ret_20d",
+    "vol_20d",
+    "mom_60d",
+    "vol_ratio",
+    "rsi_14",
+    "ma_cross",
+    "earnings_per_share",
+    "profit_margin",
+    "operating_margin",
+    "current_ratio",
+    "net_margin",
+    "sentiment_ratio",
+    "negative_word_count",
+    "positive_word_count"
+  ],
+  "n_samples_total": 51357,
+  "n_train": 35949,
+  "n_test": 15408,
+  "baseline": {
+    "sharpe_frictionless": -4.4752,
+    "sharpe_realistic": -5.982,
+    "max_drawdown": -0.9989,
+    "bias_scores": {
+      "survivorship_bias": 0.4371,
+      "lookahead_bias": 0.0,
+      "temporal_leakage": 0.4595,
+      "label_imbalance": 0.0,
+      "regime_split": 0.021,
+      "coverage_fairness": 0.0142,
+      "multiple_testing": 0.0
+    },
+    "overall_risk": 0.4595
+  },
+  "mitigated": {
+    "sharpe_realistic": -2.763,
+    "sharpe_ci": [
+      -3.5159,
+      -2.0314
+    ],
+    "max_drawdown": -0.8796,
+    "bias_scores": {
+      "survivorship_bias": 0.4371,
+      "lookahead_bias": 0.0,
+      "temporal_leakage": 0.0,
+      "label_imbalance": 0.0,
+      "regime_split": 0.0032,
+      "coverage_fairness": 0.0116,
+      "multiple_testing": 0.0
+    },
+    "overall_risk": 0.4371,
+    "n_audit_records": 10272
+  },
+  "comparison": {
+    "survivorship_bias": {
+      "before": 0.4371,
+      "after": 0.4371,
+      "delta": 0.0
+    },
+    "lookahead_bias": {
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    "temporal_leakage": {
+      "before": 0.4595,
+      "after": 0.0,
+      "delta": 0.4595
+    },
+    "label_imbalance": {
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    },
+    "regime_split": {
+      "before": 0.021,
+      "after": 0.0032,
+      "delta": 0.0178
+    },
+    "coverage_fairness": {
+      "before": 0.0142,
+      "after": 0.0116,
+      "delta": 0.0026
+    },
+    "multiple_testing": {
+      "before": 0.0,
+      "after": 0.0,
+      "delta": 0.0
+    }
+  }
+}
