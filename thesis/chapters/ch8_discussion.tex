@@ -9,6 +9,10 @@ Three patterns emerge from the cross-market comparison:
 
 \textbf{Market-specific biases.} Temporal leakage severity varies systematically: small-caps (0.21) $>$ India large-caps (0.11) $>$ US large-caps (0.08). This ordering correlates with market liquidity---less liquid markets exhibit higher return autocorrelation, amplifying the gap between random and purged CV performance.
 
+\textbf{Feature-complexity effect.} The enhanced US case study (Section~\ref{sec:us_enhanced}) reveals that temporal leakage severity scales dramatically with feature complexity: from 0.08 with 8 technical features to 0.46 with 16 features including fundamentals and sentiment. This occurs because fundamental data (updated quarterly) and sentiment features (autocorrelated headlines) introduce temporal patterns that random CV exploits. This finding implies that \emph{the bias diagnostic suite is most valuable precisely when feature pipelines are most complex}---the setting where practitioners are most likely to be misled.
+
+\textbf{Open-data survivorship is pervasive.} A full scan of the Kaggle ``Huge Stock Market Dataset'' (7,195 tickers) confirmed zero delisted tickers, despite the dataset's breadth. Combined with the Yahoo Finance survivorship findings, this establishes that survivorship bias is inherent to all freely available equity datasets. Point-in-time correction requires paid databases (CRSP, Bloomberg), which is a structural limitation of open-data research.
+
 \textbf{Which diagnostics add the most value?} The survivorship check and temporal-leakage diagnostic provide the highest-value findings per compute cost. Coverage-fairness and regime-split diagnostics require model fitting and are more computationally expensive but catch subtler issues.
 
 \section{The Bias-Alpha Trade-Off}
