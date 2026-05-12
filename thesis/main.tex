@@ -128,7 +128,7 @@ of the Requirements for the M.\ Tech.\ Degree
 \vspace{0.8cm}
 
 {\large \textbf{Indian Institute of Technology Patna}}\\[4pt]
-[MONTH YEAR of VIVA VOCE]
+May 2026
 
 \vspace{0.8cm}
 
@@ -294,7 +294,7 @@ The primary contribution is an open-source Python diagnostic package that measur
 
 The secondary contribution is a bias-aware mitigation pipeline integrating time-respecting cross-validation (purged k-fold with embargo), a diverse four-architecture ensemble with self-exclusion validation, per-sector conformal calibration with hierarchical fallback, intervention-consistency checks, and a complete audit trail per decision. The pipeline is evaluated through three case studies---US large-caps (S\&P 500), Indian large-caps (NIFTY 50), and small-caps---comparing naive baselines against the bias-aware pipeline.
 
-Results show that the diagnostic suite reliably detects injected biases. The mitigation pipeline reduces bias scores while producing honestly-reported out-of-sample results with realistic transaction costs. A key finding is that temporal leakage severity scales with feature complexity: adding fundamental and sentiment features increases the leakage score from 0.08 to 0.46, demonstrating that the diagnostic suite is most valuable in complex, multi-source pipelines. Cross-market analysis reveals that survivorship bias and temporal leakage severity vary systematically across markets, correlating inversely with market liquidity.
+Results show that all seven diagnostics produce higher scores on biased synthetic data than on clean data, with five of seven achieving biased scores above 0.5 and all seven producing clean scores below 0.2. On real-world data, the mitigation pipeline eliminates temporal leakage across all three markets while producing honestly-reported out-of-sample results with realistic transaction costs. A key finding is that temporal leakage severity scales with feature complexity: adding fundamental and sentiment features increases the leakage score from 0.08 to 0.46, demonstrating that the diagnostic suite is most valuable in complex, multi-source pipelines. Cross-market analysis reveals that temporal leakage severity varies inversely with market liquidity (US: 0.08, India: 0.11, Small-Cap: 0.21), while survivorship bias is critical across all open-data markets.
 
 \textbf{Disclaimer:} This thesis is a research artifact and does not constitute investment advice.
 

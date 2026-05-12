@@ -53,7 +53,7 @@ This reframing is central to the thesis: the contribution is not a better-perfor
     \item \textbf{Open-data constraint:} Point-in-time constituent data is unavailable for free, limiting survivorship-bias correction. Bloomberg, CRSP, or Refinitiv would provide cleaner universes but violate the open-data requirement.
     \item \textbf{Daily frequency:} Intraday biases (microstructure noise, latency effects) are out of scope.
     \item \textbf{Single asset class:} The framework is designed for equities; extension to fixed income, commodities, or derivatives requires adaptation.
-    \item \textbf{Feature engineering:} The eight technical features used are basic. Richer feature sets (fundamental data, alternative data, NLP features) would test the diagnostics more thoroughly.
+    \item \textbf{Feature engineering:} The enhanced US case study expanded to 16 features (adding fundamentals and sentiment), which revealed the feature-complexity effect. However, the India and small-cap case studies used only 8 technical features. Further enrichment with alternative data, real-time news feeds, and deep NLP embeddings remains untested.
     \item \textbf{Conformal calibration assumption:} The per-group coverage guarantee depends on local CDF regularity, which may not hold in stressed markets.
 \end{enumerate}
 
@@ -61,7 +61,7 @@ This reframing is central to the thesis: the contribution is not a better-perfor
 
 \begin{itemize}
     \item \textbf{Multi-asset generalization:} Extend the diagnostic suite to fixed-income and derivatives markets.
-    \item \textbf{LLM-based news analysis:} Integrate financial-text features with bias-aware fine-tuning.
+    \item \textbf{LLM-based news analysis:} Integrate financial-text features with bias-aware fine-tuning, building on domain-specific lexicons\cite{loughran2011liability}.
     \item \textbf{Live forward testing:} Connect the pipeline to a paper-trading API for out-of-sample evaluation.
     \item \textbf{Adaptive conformal inference:} Replace static conformal calibration with the adaptive variant of \citet{gibbs2021adaptive} for non-stationary settings.
     \item \textbf{Regulatory integration:} Map audit-trail outputs to specific regulatory requirements (MAS FEAT, EBA guidelines).

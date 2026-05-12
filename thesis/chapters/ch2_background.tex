@@ -11,7 +11,7 @@ These applications face a fundamental challenge: financial time series violate t
 
 \subsection{Survivorship and Delisting Bias}
 
-\citet{brown1992survivorship} established that survivorship bias systematically inflates estimated portfolio returns by excluding securities that were delisted during the sample period. \citet{elton1996survivor} quantified this effect in mutual fund studies. In equity-ML pipelines, survivorship bias enters when the training universe consists only of currently-listed securities, introducing a positive bias into feature distributions and label statistics.
+\citet{brown1992survivorship} established that survivorship bias systematically inflates estimated portfolio returns by excluding securities that were delisted during the sample period. Elton et al.\cite{elton1996survivor} quantified this effect in mutual fund studies. In equity-ML pipelines, survivorship bias enters when the training universe consists only of currently-listed securities, introducing a positive bias into feature distributions and label statistics.
 
 \subsection{Look-Ahead and Timestamping Bias}
 
@@ -23,11 +23,11 @@ Temporal leakage arises from applying random cross-validation to time series dat
 
 \subsection{Multiple Testing and Backtest Overfitting}
 
-\citet{bailey2014pseudomathematics} demonstrated that unreported hyperparameter searches lead to selection bias---the ``best'' configuration from many trials may be an artifact of multiple testing rather than genuine predictive power. \citet{harvey2016cross} found that of 316 ``discovered'' cross-sectional return factors, the vast majority are spurious after multiple-testing correction. The deflated Sharpe ratio~\citep{bailey2014deflated} provides a correction for this effect.
+\citet{bailey2014pseudomathematics} demonstrated that unreported hyperparameter searches lead to selection bias---the ``best'' configuration from many trials may be an artifact of multiple testing rather than genuine predictive power. \citet{harvey2016cross} found that of 316 ``discovered'' cross-sectional return factors, the vast majority are spurious after multiple-testing correction. The deflated Sharpe ratio~\citep{bailey2014deflated} provides a correction for this effect. The false discovery rate (FDR) framework of Benjamini and Hochberg\cite{benjamini1995controlling} provides the statistical foundation, while White\cite{white2000reality} established the ``reality check'' for data-snooping in financial contexts.
 
 \subsection{Coverage and Fairness}
 
-In the algorithmic fairness literature, \citet{hardt2016equality} introduced equality of opportunity as a fairness criterion. \citet{mehrabi2021survey} provided a comprehensive taxonomy of biases in ML systems. In the equity context, ``fairness'' translates to coverage: a model that performs well on large-cap technology stocks but poorly on small-cap energy stocks exhibits coverage bias, producing concentrated bets that masquerade as diversified signals.
+In the algorithmic fairness literature, \citet{hardt2016equality} introduced equality of opportunity as a fairness criterion. \citet{mehrabi2021survey} provided a comprehensive taxonomy of biases in ML systems. Barocas et al.\cite{barocas2023fairness} offer a textbook treatment of the ``fairness is not a single quantity'' framing. In the equity context, ``fairness'' translates to coverage: a model that performs well on large-cap technology stocks but poorly on small-cap energy stocks exhibits coverage bias, producing concentrated bets that masquerade as diversified signals.
 
 \section{Existing Mitigation Approaches}
 

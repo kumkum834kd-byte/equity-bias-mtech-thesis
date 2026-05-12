@@ -7,21 +7,73 @@ The small-cap dataset consists of daily OHLCV data for 49 NIFTY Smallcap~250 con
 
 \section{Higher-Severity Bias Patterns}
 
-Small-cap equities exhibit more severe bias patterns than large-caps:
+Small-cap equities exhibit more severe bias patterns than large-caps. Table~\ref{tab:sc_baseline_bias} shows the naive baseline diagnostic results.
+
+\begin{table}[H]
+\centering
+\caption{Bias audit scores for the small-cap naive baseline pipeline.}
+\label{tab:sc_baseline_bias}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Diagnostic} & \textbf{Score} & \textbf{Severity} \\
+\midrule
+Survivorship bias & 1.00 & Critical \\
+Look-ahead bias & 0.00 & Clean \\
+Temporal leakage & 0.21 & Clean \\
+Label imbalance & 0.00 & Clean \\
+Regime split & 0.01 & Clean \\
+Coverage fairness & 0.01 & Clean \\
+Multiple testing & 0.00 & Clean \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three patterns distinguish the small-cap case:
 
 \begin{itemize}
     \item \textbf{Survivorship (1.00):} Small-cap delistings are more frequent (estimated 5--10\% annually vs.\ 2--4\% for large-caps). The dataset's survivorship score is maximal.
     \item \textbf{Temporal leakage (0.21):} The highest of the three case studies, consistent with higher return autocorrelation and lower liquidity in small-cap names.
-    \item \textbf{Liquidity-tier instability:} The same stock may shift between liquidity tiers during the dataset window.
+    \item \textbf{Liquidity-tier instability:} The same stock may shift between liquidity tiers during the dataset window, complicating per-group conformal calibration.
 \end{itemize}
+
+\section{Mitigation Results}
+
+Table~\ref{tab:sc_comparison} shows the before/after comparison for the small-cap case study.
+
+\begin{table}[H]
+\centering
+\caption{Before/after comparison for the small-cap case study.}
+\label{tab:sc_comparison}
+\begin{tabular}{lccc}
+\toprule
+& \textbf{Naive Baseline} & \textbf{Mitigated} & \textbf{$\Delta$} \\
+\midrule
+\multicolumn{4}{l}{\textit{Bias Scores}} \\
+\quad Survivorship & 1.00 & 1.00 & 0.00 \\
+\quad Look-ahead & 0.00 & 0.00 & 0.00 \\
+\quad Temporal leakage & 0.21 & 0.00 & $\downarrow$ \textbf{0.21} \\
+\quad Label imbalance & 0.00 & 0.00 & 0.00 \\
+\quad Regime split & 0.01 & 0.01 & 0.00 \\
+\quad Coverage fairness & 0.01 & 0.01 & 0.00 \\
+\quad Multiple testing & 0.00 & 0.00 & 0.00 \\
+\midrule
+\multicolumn{4}{l}{\textit{Backtest Performance (realistic costs, 20+15 bps)}} \\
+\quad Sharpe (frictionless) & $-6.26$ & --- & --- \\
+\quad Sharpe (realistic) & $-8.20$ & $-9.88$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The mitigated pipeline eliminates temporal leakage ($0.21 \to 0.00$)---the largest absolute reduction across all three case studies. Both pipelines produce deeply negative Sharpe ratios, consistent with the well-known difficulty of generating tradeable signals in illiquid small-cap names with simple technical features. The higher transaction costs (20~bps + 15~bps slippage) further erode returns.
 
 \section{Drift Detection}
 
-The \texttt{DriftMonitor} applies rolling Kolmogorov-Smirnov tests to detect feature distribution changes over time (Figure~\ref{fig:drift_detection}). Key findings:
+The \texttt{DriftMonitor} applies rolling Kolmogorov-Smirnov tests (window size = 60 days, step = 20 days) to detect feature distribution changes over time (Figure~\ref{fig:drift_detection}). Key findings:
 
 \begin{itemize}
-    \item The drift monitor detects regime changes corresponding to major market events (COVID-19 crash in March 2020, post-pandemic recovery).
-    \item High-drift periods show elevated KS statistics across multiple features simultaneously, indicating regime-wide distribution shifts.
+    \item The mean max KS statistic across windows is 0.81, indicating pervasive distribution shift in small-cap features over the 2015--2023 period.
+    \item 82.9\% of rolling windows show at least half of features in significant drift ($p < 0.05$), reflecting the inherent non-stationarity of small-cap return dynamics.
+    \item The COVID-19 crash period (March 2020) shows a pronounced spike in KS statistics across all features simultaneously.
 \end{itemize}
 
 \begin{figure}[H]
@@ -33,7 +85,27 @@ The \texttt{DriftMonitor} applies rolling Kolmogorov-Smirnov tests to detect fea
 
 \section{Performance Gap Analysis}
 
-Model performance is evaluated separately on high-drift and low-drift periods. The performance gap---measured as the difference in balanced accuracy between the two regimes---quantifies how much the model's predictions degrade when feature distributions shift.
+Model performance was evaluated separately on high-drift and low-drift periods. The performance gap---measured as the difference in balanced accuracy between the two regimes---quantifies how much the model's predictions degrade when feature distributions shift. The high drift fraction (82.9\%) indicates that the small-cap market is predominantly non-stationary, making static models particularly unreliable for this asset class.
+
+\section{Cross-Market Temporal Leakage Summary}
+
+Table~\ref{tab:leakage_gradient} summarizes the temporal leakage gradient across all three markets, demonstrating the inverse correlation with market liquidity.
+
+\begin{table}[H]
+\centering
+\caption{Temporal leakage severity across markets: inverse correlation with liquidity.}
+\label{tab:leakage_gradient}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Market} & \textbf{Leakage (Baseline)} & \textbf{Leakage (Mitigated)} & \textbf{Reduction} \\
+\midrule
+US Large-Cap & 0.08 & 0.00 & $\downarrow$ 0.08 \\
+India Large-Cap & 0.11 & 0.00 & $\downarrow$ 0.11 \\
+Small-Cap & 0.21 & 0.00 & $\downarrow$ 0.21 \\
+US Enhanced (16 feat.) & 0.46 & 0.00 & $\downarrow$ 0.46 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Reflection on Framework Limits}
 
@@ -41,6 +113,7 @@ The small-cap case study reveals the limits of the diagnostic framework:
 
 \begin{itemize}
     \item Survivorship bias cannot be mitigated without access to delisted-security data, which is often unavailable for Indian small-caps.
-    \item Conformal calibration fallback is triggered frequently due to sparse sector-cap-liquidity groups in small-cap data.
-    \item The drift monitor detects regime changes but does not automatically adapt the model, leaving adaptation as future work.
+    \item Conformal calibration fallback is triggered frequently due to sparse sector-cap-liquidity groups in small-cap data. Many leaf groups fall back to the global quantile.
+    \item The drift monitor detects regime changes but does not automatically adapt the model. The concept drift literature\cite{gama2014survey} and adaptive conformal inference~\cite{gibbs2021adaptive} offer promising directions for future work.
+    \item The deeply negative Sharpe ratios across all pipelines suggest that daily-frequency next-5-day-direction prediction with simple features is not a viable strategy for small-caps. The contribution remains the bias-reduction methodology, not alpha generation.
 \end{itemize}

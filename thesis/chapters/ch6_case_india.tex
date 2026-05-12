@@ -3,7 +3,7 @@
 
 \section{Dataset}
 
-The Indian large-cap dataset consists of daily OHLCV data for 48 NIFTY~50 constituents from January 2010 to December 2023, sourced via Yahoo Finance. Two tickers (TATAMOTORS.NS, LTIM.NS) failed to download---likely due to delisting or symbol changes---demonstrating real-world survivorship effects. The dataset contains 158,602 feature rows.
+The Indian large-cap dataset consists of daily OHLCV data for 48 NIFTY~50 constituents from January 2010 to December 2023, sourced via Yahoo Finance. Two tickers (TATAMOTORS.NS, LTIM.NS) failed to download---likely due to delisting or symbol changes---demonstrating real-world survivorship effects. The dataset contains 158,602 feature rows with the same eight technical features as the US case study.
 
 \section{India-Specific Bias Considerations}
 
@@ -17,12 +17,79 @@ Indian equity markets exhibit several characteristics that affect bias patterns 
 
 \section{Bias Audit}
 
-The naive baseline diagnostic results show survivorship bias at the maximum score of 1.00 (critical)---higher than the US case (0.81). Temporal leakage registers at 0.11, higher than the US case (0.08). This cross-market difference is consistent with higher autocorrelation in Indian equity returns.
+Table~\ref{tab:india_baseline_bias} shows the naive baseline diagnostic results for the Indian market.
+
+\begin{table}[H]
+\centering
+\caption{Bias audit scores for the India large-cap naive baseline pipeline.}
+\label{tab:india_baseline_bias}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Diagnostic} & \textbf{Score} & \textbf{Severity} \\
+\midrule
+Survivorship bias & 1.00 & Critical \\
+Look-ahead bias & 0.00 & Clean \\
+Temporal leakage & 0.11 & Clean \\
+Label imbalance & 0.00 & Clean \\
+Regime split & 0.00 & Clean \\
+Coverage fairness & 0.01 & Clean \\
+Multiple testing & 0.00 & Clean \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Survivorship bias reaches the maximum score of 1.00---higher than the US case (0.81). This is consistent with the NIFTY~50's higher index turnover rate: more stocks are added and removed each year, and the Yahoo Finance dataset reflects only current constituents. Temporal leakage registers at 0.11, also higher than the US case (0.08), consistent with higher autocorrelation in Indian equity returns.
 
 \section{Mitigation Results}
 
-The bias-aware pipeline uses the same architecture as the US case but with India-appropriate cost parameters (15~bps + 10~bps slippage). The mitigated pipeline reduces temporal leakage and regime-split scores, consistent with the US findings.
+The bias-aware pipeline uses the same architecture as the US case but with India-appropriate cost parameters (15~bps round-trip + 10~bps slippage). Table~\ref{tab:india_comparison} shows the before/after comparison.
+
+\begin{table}[H]
+\centering
+\caption{Before/after comparison for the India large-cap case study.}
+\label{tab:india_comparison}
+\begin{tabular}{lccc}
+\toprule
+& \textbf{Naive Baseline} & \textbf{Mitigated} & \textbf{$\Delta$} \\
+\midrule
+\multicolumn{4}{l}{\textit{Bias Scores}} \\
+\quad Survivorship & 1.00 & 1.00 & 0.00 \\
+\quad Look-ahead & 0.00 & 0.00 & 0.00 \\
+\quad Temporal leakage & 0.11 & 0.00 & $\downarrow$ \textbf{0.11} \\
+\quad Label imbalance & 0.00 & 0.00 & 0.00 \\
+\quad Regime split & 0.00 & 0.00 & 0.00 \\
+\quad Coverage fairness & 0.01 & 0.01 & 0.00 \\
+\quad Multiple testing & 0.00 & 0.00 & 0.00 \\
+\midrule
+\multicolumn{4}{l}{\textit{Backtest Performance (realistic costs)}} \\
+\quad Sharpe ratio & $-5.03$ & $-4.46$ & --- \\
+\quad Sharpe 95\% CI & --- & $[-4.92, -4.00]$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The mitigated pipeline eliminates temporal leakage (0.11 $\to$ 0.00), consistent with the US findings. Survivorship bias remains at 1.00 because it is a data-level issue that cannot be resolved without point-in-time constituent data. Both pipelines produce negative Sharpe ratios---the mitigated pipeline's ratio ($-4.46$) is less negative than the naive baseline ($-5.03$), suggesting that the bias-aware evaluation may be recovering some genuine (though still negative) signal that the naive pipeline's inflated leakage was masking.
 
 \section{Cross-Market Comparison}
 
-The key quantitative difference between US and India markets is in survivorship bias severity: India scores 1.00 vs.\ US 0.81. This reflects the higher index turnover rate of the NIFTY~50 and the greater difficulty of obtaining point-in-time constituent data for Indian indices.
+Table~\ref{tab:india_us_compare} summarizes the key quantitative differences between the US and India markets.
+
+\begin{table}[H]
+\centering
+\caption{Cross-market comparison: US vs.\ India large-caps.}
+\label{tab:india_us_compare}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Metric} & \textbf{US Large-Cap} & \textbf{India Large-Cap} \\
+\midrule
+Survivorship score & 0.81 & 1.00 \\
+Temporal leakage (baseline) & 0.08 & 0.11 \\
+Temporal leakage (mitigated) & 0.00 & 0.00 \\
+Baseline Sharpe (realistic) & $-1.71$ & $-5.03$ \\
+Transaction costs (bps) & 15 & 25 \\
+Tickers available & 50 & 48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The key differences are: (1) survivorship bias is more severe in India (1.00 vs.\ 0.81), reflecting higher NIFTY~50 turnover; (2) temporal leakage is 38\% higher in India (0.11 vs.\ 0.08), consistent with higher return autocorrelation in emerging markets; (3) higher transaction costs further depress realistic Sharpe ratios.

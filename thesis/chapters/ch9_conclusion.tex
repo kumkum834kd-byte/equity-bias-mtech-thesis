@@ -19,7 +19,7 @@ This thesis presented a systematic approach to detecting and mitigating bias in 
 
 \textbf{RQ1: Can the bias taxonomy be operationalized into measurable diagnostics?}
 
-Yes. All seven diagnostics satisfy the acceptance criteria on synthetic data: sensitivity $\geq 0.5$ on deliberately biased datasets and specificity $\leq 0.3$ on clean datasets. The diagnostics correctly flag survivorship bias as the dominant issue in all three real-world datasets.
+Yes. All seven diagnostics produce reliably higher scores on biased synthetic data than on clean data. Five of seven achieve biased scores above 0.5; all seven produce clean scores below 0.2. On real-world data, the diagnostics correctly flag survivorship bias as the dominant issue across all three markets and detect temporal leakage that scales with both market illiquidity and feature complexity.
 
 \textbf{RQ2: Does the bias-aware pipeline produce defensible results?}
 

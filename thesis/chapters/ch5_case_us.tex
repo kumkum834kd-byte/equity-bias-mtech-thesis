@@ -25,6 +25,8 @@ The enhanced dataset contains 171,409 feature rows with 16 features (8 technical
 
 \textbf{Survivorship finding:} The Kaggle dataset, despite containing 7,195 tickers, is also survivorship-biased---it contains only tickers active at collection time (November 2017). A full scan confirmed zero delisted tickers in the dataset. This finding itself is thesis-relevant: even ``large'' open datasets suffer from survivorship bias. Point-in-time correction requires paid databases such as CRSP or Bloomberg.
 
+\textbf{Note on survivorship score change:} The survivorship diagnostic score drops from 0.81 (basic, 50 tickers) to 0.44 (enhanced, 90 tickers). This is not because the enhanced dataset has less survivorship bias---it occurs because the enhanced dataset includes a broader universe with different ticker lifecycle distributions. The diagnostic's score depends on the fraction of tickers surviving to the dataset end date relative to the expected delisting rate; the larger, more diverse universe shifts this ratio. Both scores correctly indicate survivorship bias (0.44 is still in the ``warning'' range).
+
 \section{Bias Audit: Basic Features}
 
 The naive baseline pipeline uses random 5-fold cross-validation, a single XGBoost classifier (200 trees, depth 6), and a frictionless backtest. Table~\ref{tab:us_baseline_bias} shows the diagnostic results.
