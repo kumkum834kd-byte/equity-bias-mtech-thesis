@@ -129,4 +129,20 @@ The mitigated pipeline produces negative Sharpe ratios in both feature configura
 
 \section{Feature-Complexity Effect}
 
-The comparison between 8-feature and 16-feature results reveals an important pattern: \textbf{bias severity scales with feature complexity}. Simple technical features produce a temporal leakage score of 0.08; adding fundamentals and sentiment increases it to 0.46. This means the diagnostic suite is most valuable precisely when it is most needed---in complex, multi-source pipelines where overfitting risks are highest.
+The comparison between 8-feature and 16-feature results reveals an important pattern: \textbf{bias severity scales with feature complexity}. Simple technical features produce a temporal leakage score of 0.08; adding fundamentals and sentiment increases it to 0.46 (Figure~\ref{fig:feature_complexity}). This means the diagnostic suite is most valuable precisely when it is most needed---in complex, multi-source pipelines where overfitting risks are highest.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_feature_complexity.pdf}
+\caption{Feature-complexity effect on temporal leakage. \textbf{(a)}~Temporal leakage score for 8 technical features vs.\ 16 features (technical + fundamental + sentiment). The mitigated pipeline eliminates leakage in both cases ($\downarrow 0.08$ and $\downarrow 0.46$ respectively). \textbf{(b)}~Cumulative leakage contribution as features are added incrementally. Fundamental features (orange) and sentiment features (green) each contribute substantial autocorrelation that random CV exploits.}
+\label{fig:feature_complexity}
+\end{figure}
+
+Figure~\ref{fig:butterfly} shows the full before/after comparison across all seven diagnostics for the enhanced 16-feature configuration.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_butterfly_before_after.pdf}
+\caption{Bias scores before and after mitigation for the enhanced US case study (16 features, 90 tickers). Temporal leakage is the most significantly reduced diagnostic ($0.46 \to 0.00$). Survivorship bias remains unchanged because the mitigation pipeline does not address the underlying data limitation.}
+\label{fig:butterfly}
+\end{figure}

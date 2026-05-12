@@ -5,7 +5,14 @@ This chapter describes the bias-aware mitigation pipeline---the secondary contri
 
 \section{Design Principles}
 
-The pipeline follows five principles: (1) no random CV on time series; (2) diverse ensembles for orthogonal failure coverage; (3) per-group calibration for fair coverage; (4) intervention checks for signal authenticity; (5) audit trail per decision before optimization.
+The pipeline follows five principles: (1) no random CV on time series; (2) diverse ensembles for orthogonal failure coverage; (3) per-group calibration for fair coverage; (4) intervention checks for signal authenticity; (5) audit trail per decision before optimization. Figure~\ref{fig:pipeline_arch} shows the end-to-end architecture.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/fig2_pipeline_architecture.pdf}
+\caption{Architecture of the bias-aware mitigation pipeline. Each stage addresses a specific bias category. Annotations on the right indicate the key constraint enforced at each stage.}
+\label{fig:pipeline_arch}
+\end{figure}
 
 \section{Time-Aware Cross-Validation}
 
@@ -52,7 +59,14 @@ The \texttt{PerGroupConformal} module provides per-group prediction intervals at
 
 \subsection{Hierarchical Fallback}
 
-When a leaf group has fewer than $n_{\min} = 20$ calibration samples or fails the KS-gate check (KS distance between group and global conformity score distributions exceeds 0.15), the system falls back to the parent group in the hierarchy:
+When a leaf group has fewer than $n_{\min} = 20$ calibration samples or fails the KS-gate check (KS distance between group and global conformity score distributions exceeds 0.15), the system falls back to the parent group in the hierarchy (Figure~\ref{fig:conformal_hierarchy}):
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/fig7_conformal_hierarchy.pdf}
+\caption{Conformal calibration hierarchy with fallback mechanism. When a leaf group has insufficient calibration data ($n < 20$) or fails the KS-gate check (KS $> 0.15$), the system falls back to the parent level. The audit trail records which level was used for each prediction.}
+\label{fig:conformal_hierarchy}
+\end{figure}
 
 \begin{itemize}
     \item Leaf: (sector, cap\_bucket, liquidity\_tier)

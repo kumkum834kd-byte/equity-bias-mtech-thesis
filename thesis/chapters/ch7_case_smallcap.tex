@@ -17,12 +17,19 @@ Small-cap equities exhibit more severe bias patterns than large-caps:
 
 \section{Drift Detection}
 
-The \texttt{DriftMonitor} applies rolling Kolmogorov-Smirnov tests to detect feature distribution changes over time. Key findings:
+The \texttt{DriftMonitor} applies rolling Kolmogorov-Smirnov tests to detect feature distribution changes over time (Figure~\ref{fig:drift_detection}). Key findings:
 
 \begin{itemize}
     \item The drift monitor detects regime changes corresponding to major market events (COVID-19 crash in March 2020, post-pandemic recovery).
     \item High-drift periods show elevated KS statistics across multiple features simultaneously, indicating regime-wide distribution shifts.
 \end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig8_drift_detection.pdf}
+\caption{Feature distribution drift in small-cap equities over time. Rolling KS statistics (blue area) are computed between a reference window and sliding test windows. Points above the threshold (red dashed line) indicate significant distribution shifts. The COVID-19 crash period shows a pronounced spike.}
+\label{fig:drift_detection}
+\end{figure}
 
 \section{Performance Gap Analysis}
 

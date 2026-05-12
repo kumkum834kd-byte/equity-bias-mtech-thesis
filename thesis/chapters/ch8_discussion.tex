@@ -15,6 +15,22 @@ Three patterns emerge from the cross-market comparison:
 
 \textbf{Which diagnostics add the most value?} The survivorship check and temporal-leakage diagnostic provide the highest-value findings per compute cost. Coverage-fairness and regime-split diagnostics require model fitting and are more computationally expensive but catch subtler issues.
 
+Figure~\ref{fig:cross_market_heatmap} visualizes the diagnostic scores across all three markets, comparing naive and mitigated pipelines. Figure~\ref{fig:leakage_gradient} shows the cross-market temporal leakage gradient.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_cross_market_heatmap.pdf}
+\caption{Cross-market heatmap of bias diagnostic scores. \textbf{(a)}~Naive baseline pipeline. Survivorship bias is critical across all markets; temporal leakage increases with decreasing market liquidity. \textbf{(b)}~Bias-aware mitigated pipeline. Temporal leakage and regime-split biases are eliminated; survivorship bias persists because it requires data-level correction.}
+\label{fig:cross_market_heatmap}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_leakage_gradient.pdf}
+\caption{Temporal leakage severity across markets and feature configurations. \textbf{(a)}~Bar chart showing leakage increasing with decreasing market liquidity (US $<$ India $<$ Small-Cap). \textbf{(b)}~Scatter plot of leakage vs.\ liquidity proxy, with the enhanced US result (16 features, diamond marker) showing that feature complexity amplifies leakage independently of market liquidity.}
+\label{fig:leakage_gradient}
+\end{figure}
+
 \section{The Bias-Alpha Trade-Off}
 
 A consistent finding across all three case studies is that the bias-aware pipeline produces \emph{lower} apparent performance than the naive baseline. This is a feature, not a bug.

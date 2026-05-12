@@ -120,6 +120,17 @@ Multiple testing & $\geq 0.3$ & $\leq 0.1$ & \checkmark \\
 \end{tabular}
 \end{table}
 
+\section{Validation Summary}
+
+Figure~\ref{fig:diagnostic_validation} summarizes the synthetic validation results. Panel~(a) shows the radar profile of biased vs.\ clean datasets across all seven diagnostics. Panel~(b) shows the bar-chart comparison of sensitivity (biased data, target $\geq 0.7$) and specificity (clean data, target $\leq 0.2$).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_diagnostic_validation.pdf}
+\caption{Synthetic validation of the seven bias diagnostics. \textbf{(a)}~Radar plot comparing diagnostic scores on deliberately biased (red) and clean (blue) synthetic datasets. \textbf{(b)}~Bar chart showing sensitivity and specificity for each diagnostic against acceptance thresholds.}
+\label{fig:diagnostic_validation}
+\end{figure}
+
 \section{Limitations}
 
 The diagnostics measure \emph{known} bias types; novel mechanisms may evade detection. Thresholds are heuristic and dataset-dependent; the thesis reports threshold sensitivity studies in each case study. The diagnostics require metadata (feature timestamps, sector labels) that may not be available in all pipelines.
