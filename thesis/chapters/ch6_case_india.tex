@@ -68,7 +68,7 @@ The bias-aware pipeline uses the same architecture as the US case but with India
 \end{tabular}
 \end{table}
 
-The mitigated pipeline eliminates temporal leakage (0.11 $\to$ 0.00), consistent with the US findings. Survivorship bias remains at 1.00 because it is a data-level issue that cannot be resolved without point-in-time constituent data. Both pipelines produce negative Sharpe ratios---the mitigated pipeline's ratio ($-4.46$) is less negative than the naive baseline ($-5.03$), suggesting that the bias-aware evaluation may be recovering some genuine (though still negative) signal that the naive pipeline's inflated leakage was masking.
+The mitigated pipeline eliminates temporal leakage (0.11 $\to$ 0.00), consistent with the US findings. Survivorship bias remains at 1.00 because it is a data-level issue that cannot be resolved without point-in-time constituent data. Both pipelines produce deeply negative Sharpe ratios ($-4.46$ mitigated vs.\ $-5.03$ baseline). As discussed in Section~5.5, the negative Sharpe ratios reflect the inherent difficulty of daily direction prediction with simple features, not a failure of the mitigation framework. The relevant comparison is the bias-score reduction, not the absolute return.
 
 \section{Cross-Market Comparison}
 

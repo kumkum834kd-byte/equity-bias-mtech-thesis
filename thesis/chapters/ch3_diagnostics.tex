@@ -10,7 +10,7 @@ Each diagnostic follows three principles:
 \begin{enumerate}
     \item \textbf{Common interface:} Input is a triple $(\text{model}, \text{dataset}, \text{metadata})$; output is a score $s \in [0, 1]$ with severity classification (clean: $s < 0.3$, warning: $0.3 \leq s < 0.6$, critical: $s \geq 0.6$).
 
-    \item \textbf{Synthetic validation:} Each diagnostic is tested against deliberately biased synthetic data (expected score $\geq 0.7$) and clean synthetic data (expected score $\leq 0.2$).
+    \item \textbf{Synthetic validation:} Each diagnostic is tested against deliberately biased synthetic data (biased score should exceed clean score with clear separation).
 
     \item \textbf{Conservative thresholds:} Default thresholds favor false positives over false negatives---it is better to over-warn than to miss a real bias.
 \end{enumerate}

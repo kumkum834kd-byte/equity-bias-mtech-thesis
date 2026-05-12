@@ -31,6 +31,16 @@ Figure~\ref{fig:cross_market_heatmap} visualizes the diagnostic scores across al
 \label{fig:leakage_gradient}
 \end{figure}
 
+\section{On Signal Quality and Negative Sharpe Ratios}
+
+All pipelines in all three case studies produce negative Sharpe ratios (ranging from $-0.45$ to $-9.88$) and near-total drawdowns. This requires explicit discussion, as it may appear to undermine the mitigation framework's value.
+
+The negative performance reflects the \emph{prediction task}, not the \emph{diagnostic framework}. Daily-frequency binary direction prediction on equity indices using simple technical features is widely known to be near-random~\cite{lopezdeprado2018advances}. After realistic transaction costs (10--35 bps round-trip), any near-random signal produces strongly negative net returns. The 100\% drawdown values in the India and small-cap case studies confirm this: equal-weight long-short positions based on near-random signals, accumulated over thousands of trading days with costs, converge to zero.
+
+This is precisely the scenario where the bias diagnostic is most valuable. A naive pipeline using random CV on this same task would report artificially inflated CV scores (due to temporal leakage), potentially misleading a practitioner into deploying a strategy that has no edge. The mitigated pipeline's honest (and unflattering) Sharpe ratio is the correct answer---it reveals that the underlying signal does not survive proper evaluation.
+
+The thesis contribution is therefore the \emph{diagnostic methodology and the bias-reduction measurement}, evaluated on a controlled comparison between naive and mitigated pipelines. The deeply negative absolute returns are a feature of the experimental design---they demonstrate the gap between inflated naive estimates and honest mitigated estimates.
+
 \section{The Bias-Alpha Trade-Off}
 
 A consistent finding across all three case studies is that the bias-aware pipeline produces \emph{lower} apparent performance than the naive baseline. This is a feature, not a bug.
@@ -41,10 +51,34 @@ This reframing is central to the thesis: the contribution is not a better-perfor
 
 \section{Comparison with Prior Work}
 
+Table~\ref{tab:tool_comparison} compares the scope of existing tools with the framework presented in this thesis.
+
+\begin{table}[H]
+\centering
+\caption{Feature comparison with existing tools. \checkmark\ = supported, -- = not supported.}
+\label{tab:tool_comparison}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Feature} & \textbf{mlfinlab} & \textbf{fairlearn} & \textbf{quantstats} & \textbf{This thesis} \\
+\midrule
+Survivorship detection & -- & -- & -- & \checkmark \\
+Look-ahead detection & -- & -- & -- & \checkmark \\
+Temporal leakage (purged CV) & \checkmark & -- & -- & \checkmark \\
+Label imbalance analysis & -- & \checkmark & -- & \checkmark \\
+Regime-split analysis & -- & -- & -- & \checkmark \\
+Coverage fairness & -- & \checkmark & -- & \checkmark \\
+Multiple-testing correction & -- & -- & -- & \checkmark \\
+Unified audit report & -- & -- & -- & \checkmark \\
+Per-group conformal calibration & -- & -- & -- & \checkmark \\
+Per-signal audit trail & -- & -- & -- & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{itemize}
-    \item \textbf{Overlap with Lopez de Prado:} PurgedKFold is one of seven diagnostics in this thesis; \citet{lopezdeprado2018advances} provides the foundational algorithm but does not integrate it into a diagnostic suite.
-    \item \textbf{Overlap with Bailey \& Lopez de Prado:} The deflated Sharpe ratio addresses multiple-testing correction for Sharpe ratios; the multiple-testing diagnostic in this thesis addresses the broader hyperparameter-search context.
-    \item \textbf{Novelty:} The integrated diagnostic suite + mitigation pipeline + audit trail has no direct precedent. Existing tools address single bias types; this thesis combines seven into a unified workflow.
+    \item \textbf{Overlap with Lopez de Prado:} PurgedKFold is implemented in \texttt{mlfinlab}; this thesis integrates it as one of seven diagnostics within a unified audit workflow.
+    \item \textbf{Overlap with fairlearn:} The \texttt{fairlearn} library addresses protected-class fairness; this thesis adapts the coverage-fairness concept to sector/cap-bucket groupings in equity markets.
+    \item \textbf{Novelty:} The integrated seven-diagnostic suite + mitigation pipeline + per-signal audit trail has no direct precedent. No existing tool combines all seven bias types into a single \texttt{bias\_audit()} entry point.
 \end{itemize}
 
 \section{Limitations}

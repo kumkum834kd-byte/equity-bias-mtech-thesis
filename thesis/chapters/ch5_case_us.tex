@@ -91,6 +91,8 @@ The bias-aware pipeline uses purged 5-fold CV with 2\% embargo, a diverse ensemb
 
 \textbf{Backtest performance:} Sharpe ratio of $-2.51$ (95\% CI: $[-2.97, -2.04]$). Temporal leakage reduced from 0.08 to 0.00.
 
+\textbf{Note on drawdowns:} The deeply negative Sharpe ratios and near-total drawdowns across all pipelines reflect the difficulty of next-5-day direction prediction with simple technical features---not a failure of the mitigation framework. Daily-frequency binary direction prediction on equity indices is widely known to be near-random; the expected Sharpe for a random signal after transaction costs is strongly negative. The thesis evaluates the \emph{relative} bias reduction between pipelines on the same task, not the absolute profitability of the strategy.
+
 \subsection{Enhanced Features}
 
 With 16 features, the mitigated pipeline produces a Sharpe ratio of $-2.76$. Temporal leakage is reduced from 0.46 to 0.00---a much larger correction than the basic-feature case.
