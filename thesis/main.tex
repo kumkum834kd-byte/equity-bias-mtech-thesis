@@ -1,19 +1,25 @@
 \documentclass[12pt,a4paper,oneside]{report}
 
+% ──────────────────────────────────────────────────────────────
+% IIT Patna M.Tech Thesis Format (per MTech-Thesis-Format-Final-1.pdf)
+% Font: Times New Roman, 12pt
+% Margins: 1.5 inch left (binding), 1 inch top/bottom/right
+% Line spacing: 1.5 body, single for captions/refs/abstract
+% Page numbering: Roman for front matter, Arabic from Ch 1
+% References: numbered superscript, numerically ordered
+% ──────────────────────────────────────────────────────────────
+
 % Packages
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{times}
-\usepackage[margin=1in, left=1.5in]{geometry}
+\usepackage[top=1in, bottom=1in, left=1.5in, right=1in]{geometry}
 \usepackage{setspace}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
-\usepackage{hyperref}
-\usepackage{cleveref}
-\usepackage{natbib}
 \usepackage{float}
 \usepackage{subcaption}
 \usepackage{longtable}
@@ -21,14 +27,48 @@
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage{url}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
 
-\hypersetup{
-    colorlinks=true,
-    linkcolor=blue,
-    citecolor=blue,
-    urlcolor=blue,
-}
+% Hyperref last (mostly)
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
 
+% ──────────────────────────────────────────────────────────────
+% Citation style: numbered superscript per IIT Patna format
+% ──────────────────────────────────────────────────────────────
+\usepackage[super,sort&compress,comma]{natbib}
+\renewcommand{\bibnumfmt}[1]{(#1)}
+
+% ──────────────────────────────────────────────────────────────
+% Line spacing: 1.5 for body text
+% ──────────────────────────────────────────────────────────────
+\onehalfspacing
+
+% ──────────────────────────────────────────────────────────────
+% Chapter heading format: "CHAPTER 1" centered, title centered below
+% ──────────────────────────────────────────────────────────────
+\titleformat{\chapter}[display]
+  {\normalfont\large\bfseries\centering}
+  {\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {0pt}
+  {\large\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+% ──────────────────────────────────────────────────────────────
+% Headers and footers: page number centered at bottom
+% ──────────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ──────────────────────────────────────────────────────────────
+% Code listings
+% ──────────────────────────────────────────────────────────────
 \lstset{
     language=Python,
     basicstyle=\ttfamily\small,
@@ -39,82 +79,214 @@
     frame=single,
 }
 
-\onehalfspacing
-
+% ──────────────────────────────────────────────────────────────
+% Theorems
+% ──────────────────────────────────────────────────────────────
 \newtheorem{theorem}{Theorem}[chapter]
 \newtheorem{definition}{Definition}[chapter]
 
-% Title info
-\title{
-    \textbf{Detecting and Mitigating Bias in Machine Learning--Based Equity Decision Systems} \\
-    \vspace{1cm}
-    \large A Thesis Submitted in Partial Fulfillment of the Requirements \\
-    for the Degree of Master of Technology \\
-    \vspace{0.5cm}
-    \normalsize Department of Computer Science and Engineering \\
-    Indian Institute of Technology Patna
-}
-\author{
-    [Student Name] \\
-    Roll No: [Roll Number]
-}
-\date{2026}
-
 \begin{document}
 
-% Title page
+% ══════════════════════════════════════════════════════════════
+% TITLE PAGE (no page number)
+% ══════════════════════════════════════════════════════════════
 \begin{titlepage}
+\thispagestyle{empty}
 \centering
-\vspace*{2cm}
-{\LARGE \textbf{Detecting and Mitigating Bias in Machine Learning--Based Equity Decision Systems}}
-\vspace{2cm}
+\vspace*{1cm}
 
-{\large A Thesis}\\
-{\large Submitted in Partial Fulfillment of the Requirements}\\
-{\large for the Degree of}\\
-\vspace{0.5cm}
-{\Large \textbf{Master of Technology}}\\
-\vspace{0.5cm}
-{\large in}\\
-{\large Computer Science and Engineering}\\
+{\Large \textbf{BIAS DETECTION AND MITIGATION IN\\[6pt]
+MACHINE LEARNING BASED EQUITY\\[6pt]
+DECISION SYSTEMS}}
+
 \vspace{1.5cm}
-{\large by}\\
-\vspace{0.5cm}
-{\Large [Student Name]}\\
-{\large Roll No: [Roll Number]}\\
-\vspace{1.5cm}
-{\large Under the Supervision of}\\
-\vspace{0.3cm}
-{\Large [Supervisor Name]}\\
-\vspace{2cm}
-\includegraphics[width=3cm]{figures/iitpatna_logo.png}\\
-\vspace{0.5cm}
-{\large Department of Computer Science and Engineering}\\
-{\large Indian Institute of Technology Patna}\\
-{\large 2026}
+
+A Thesis\\
+Presented to\\
+The Academic Faculty
+
+\vspace{1cm}
+
+by
+
+\vspace{0.8cm}
+
+{\large \textbf{Kum Kum Das}}\\[4pt]
+Roll No: IITP002372\\[4pt]
+Executive M.Tech in Computer Science and Engineering\\[4pt]
+July 2024 Batch
+
+\vspace{1cm}
+
+In Partial Fulfillment\\
+of the Requirements for the M.\ Tech.\ Degree
+
+\vspace{1cm}
+
+\includegraphics[width=3.5cm]{figures/iitpatna_logo.png}
+
+\vspace{0.8cm}
+
+{\large \textbf{Indian Institute of Technology Patna}}\\[4pt]
+[MONTH YEAR of VIVA VOCE]
+
+\vspace{0.8cm}
+
+{\textbf{Copyright \textcopyright\ Kum Kum Das 2026}}\\
+All Rights Reserved
+
 \end{titlepage}
 
-% Declaration
-\chapter*{Declaration}
-I hereby declare that this thesis entitled ``Detecting and Mitigating Bias in Machine Learning--Based Equity Decision Systems'' submitted to the Indian Institute of Technology Patna for the degree of Master of Technology in Computer Science and Engineering is a record of original work carried out by me under the supervision of [Supervisor Name].
+% ══════════════════════════════════════════════════════════════
+% FRONT MATTER — Roman page numbering
+% ══════════════════════════════════════════════════════════════
+\pagenumbering{roman}
+
+% ── Dedication (optional) ─────────────────────────────────────
+\newpage
+\thispagestyle{plain}
+\vspace*{\fill}
+\begin{center}
+\textit{To my beloved parents}
+\end{center}
+\vspace*{\fill}
+
+% ── Acknowledgements ──────────────────────────────────────────
+\chapter*{\centering ACKNOWLEDGEMENTS}
+\addcontentsline{toc}{chapter}{ACKNOWLEDGEMENTS}
+\begin{singlespace}
+
+I wish to thank my supervisor for invaluable guidance and support throughout this research. I would also like to thank the faculty and staff of the Department of Computer Science and Engineering, Indian Institute of Technology Patna, for providing an excellent academic environment.
+
+I acknowledge the use of Claude Code (Anthropic) for code drafting and structure generation during this project. All LLM-generated content was reviewed line-by-line before inclusion, in accordance with the ethical disclosure requirements of the Institute.
+
+I am grateful to my family and friends for their encouragement and support.
+
+\vspace{1cm}
+\begin{flushright}
+Kum Kum Das\\
+IITP002372
+\end{flushright}
+\end{singlespace}
+
+% ── Certificate ───────────────────────────────────────────────
+\chapter*{\centering \underline{Certificate}}
+\addcontentsline{toc}{chapter}{CERTIFICATE}
+\begin{singlespace}
+
+This is to certify that the thesis entitled ``BIAS DETECTION AND MITIGATION IN MACHINE LEARNING BASED EQUITY DECISION SYSTEMS'', submitted by Kum Kum Das (Roll No: IITP002372) to Indian Institute of Technology Patna, is a record of bonafide research work under my supervision and I consider it worthy of consideration for the degree of Master of Technology of this Institute. This work or a part has not been submitted to any university/institution for the award of degree/diploma. The thesis is free from plagiarized material.
+
+\vspace{3cm}
+
+\noindent
+\begin{tabular}{p{6cm}p{6cm}}
+\rule{5cm}{0.4pt} & \\
+Supervisor & Date: \rule{3cm}{0.4pt} \\
+\end{tabular}
+\end{singlespace}
+
+% ── Declaration ───────────────────────────────────────────────
+\chapter*{\centering \underline{Declaration}}
+\addcontentsline{toc}{chapter}{DECLARATION}
+\begin{singlespace}
+
+I certify that
+
+\begin{enumerate}[label=\alph*.]
+\item The work contained in this thesis is original and has been done by myself under the general supervision of my supervisor.
+\item The work has not been submitted to any other Institute for degree or diploma.
+\item I have followed the Institute norms and guidelines and abide by the regulation as given in the Ethical Code of Conduct of the Institute.
+\item Whenever I have used materials (data, theory and text) from other sources, I have given due credit to them by citing them in the text of the thesis and giving their details in the reference section.
+\item The thesis document has been thoroughly checked to exclude plagiarism.
+\end{enumerate}
 
 \vspace{2cm}
+
+\begin{flushright}
+Signature of the Student\\
+Roll No: IITP002372
+\end{flushright}
+\end{singlespace}
+
+% ── Certificate of Approval ──────────────────────────────────
+\chapter*{\centering Certificate of Approval}
+\addcontentsline{toc}{chapter}{CERTIFICATE OF APPROVAL}
+\begin{singlespace}
+
+\hfill Date: \rule{3cm}{0.4pt}
+
+\vspace{1cm}
+
+Certified that the thesis entitled
+
+\vspace{0.3cm}
+\noindent\rule{\textwidth}{0.4pt}
+
+\noindent\textbf{BIAS DETECTION AND MITIGATION IN MACHINE LEARNING BASED EQUITY DECISION SYSTEMS}
+
+\noindent\rule{\textwidth}{0.4pt}
+
+\vspace{0.3cm}
+\noindent submitted by \textbf{Kum Kum Das} (Roll No: IITP002372)
+
+\noindent\rule{\textwidth}{0.4pt}
+
+\noindent to Indian Institute of Technology Patna, for the award of the degree of M.Tech has been accepted by the examination committee and that the student has successfully defended the thesis in the viva-voce examination held today.
+
+\vspace{3cm}
+
 \noindent
-\begin{tabular}{ll}
-Date: & \rule{5cm}{0.4pt} \\
-Place: IIT Patna & \\
-& [Student Name] \\
+\begin{tabular}{p{4cm}p{4cm}p{4cm}}
+\rule{3.5cm}{0.4pt} & \rule{3.5cm}{0.4pt} & \rule{3.5cm}{0.4pt} \\
+(Supervisor) & (External Examiner) & (Internal Examiner) \\
 \end{tabular}
+\end{singlespace}
 
-% Acknowledgements
-\chapter*{Acknowledgements}
-[To be filled by the student.]
+% ── Table of Contents ─────────────────────────────────────────
+\tableofcontents
 
-This work used Claude Code (Anthropic) for code drafting and structure generation. All LLM-generated content was reviewed line-by-line before inclusion, per the disclosure in the Ethics and Disclaimers section.
+% ── List of Tables ────────────────────────────────────────────
+\listoftables
+\addcontentsline{toc}{chapter}{LIST OF TABLES}
 
-% Abstract
-\chapter*{Abstract}
-\addcontentsline{toc}{chapter}{Abstract}
+% ── List of Figures ───────────────────────────────────────────
+\listoffigures
+\addcontentsline{toc}{chapter}{LIST OF FIGURES}
+
+% ── List of Symbols and Abbreviations ─────────────────────────
+\chapter*{\centering LIST OF SYMBOLS AND ABBREVIATIONS}
+\addcontentsline{toc}{chapter}{LIST OF SYMBOLS AND ABBREVIATIONS}
+\begin{singlespace}
+\begin{longtable}{p{4cm}p{10cm}}
+ML & Machine Learning \\
+CV & Cross-Validation \\
+OHLCV & Open, High, Low, Close, Volume \\
+KS & Kolmogorov--Smirnov \\
+AUC & Area Under the Curve \\
+GBM & Gradient Boosted Machine \\
+RF & Random Forest \\
+MLP & Multilayer Perceptron \\
+SHAP & SHapley Additive exPlanations \\
+RSI & Relative Strength Index \\
+ADV & Average Daily Volume \\
+bps & Basis Points \\
+CI & Confidence Interval \\
+FDR & False Discovery Rate \\
+EPS & Earnings Per Share \\
+ROE & Return on Equity \\
+GICS & Global Industry Classification Standard \\
+$s$ & Bias diagnostic score, $s \in [0, 1]$ \\
+$\alpha$ & Conformal prediction miscoverage level \\
+$r_{\text{delist}}$ & Annual delisting rate \\
+$T$ & Dataset span in years \\
+$L_k$ & Local Lipschitz constant for group $k$ \\
+\end{longtable}
+\end{singlespace}
+
+% ── Abstract ──────────────────────────────────────────────────
+\chapter*{\centering ABSTRACT}
+\addcontentsline{toc}{chapter}{ABSTRACT}
+\begin{singlespace}
 
 Machine learning models are increasingly used in equity decision systems---from research screens and signal generation to portfolio construction and risk management. However, these systems are susceptible to multiple forms of bias that inflate apparent performance and produce unreliable decisions. This thesis presents a systematic approach to detecting and mitigating bias in ML-based equity decision systems.
 
@@ -122,17 +294,27 @@ The primary contribution is an open-source Python diagnostic package that measur
 
 The secondary contribution is a bias-aware mitigation pipeline integrating time-respecting cross-validation (purged k-fold with embargo), a diverse four-architecture ensemble with self-exclusion validation, per-sector conformal calibration with hierarchical fallback, intervention-consistency checks, and a complete audit trail per decision. The pipeline is evaluated through three case studies---US large-caps (S\&P 500), Indian large-caps (NIFTY 50), and small-caps---comparing naive baselines against the bias-aware pipeline.
 
-Results show that the diagnostic suite reliably detects injected biases with sensitivity $\geq 0.7$ and specificity $\leq 0.2$. The mitigation pipeline reduces bias scores while producing honestly-reported out-of-sample results with realistic transaction costs. Cross-market analysis reveals that survivorship bias and temporal leakage severity vary systematically across markets.
+Results show that the diagnostic suite reliably detects injected biases. The mitigation pipeline reduces bias scores while producing honestly-reported out-of-sample results with realistic transaction costs. A key finding is that temporal leakage severity scales with feature complexity: adding fundamental and sentiment features increases the leakage score from 0.08 to 0.46, demonstrating that the diagnostic suite is most valuable in complex, multi-source pipelines. Cross-market analysis reveals that survivorship bias and temporal leakage severity vary systematically across markets, correlating inversely with market liquidity.
 
-\textbf{Disclaimer:} This thesis is a research artifact and does not constitute investment advice. All performance numbers are produced for academic study under specific assumptions.
+\textbf{Disclaimer:} This thesis is a research artifact and does not constitute investment advice.
 
 \vspace{0.5cm}
 \noindent\textbf{Keywords:} bias detection, equity markets, machine learning, conformal prediction, ensemble methods, financial ML, audit trail
 
-% Table of contents
-\tableofcontents
-\listoffigures
-\listoftables
+\vspace{1cm}
+\noindent
+\begin{tabular}{p{6cm}p{6cm}}
+Kum Kum Das & Abhinaba Basu, Scientist D, NIELIT \\
+Roll No: IITP002372 & Supervisor \\
+\end{tabular}
+
+\end{singlespace}
+
+% ══════════════════════════════════════════════════════════════
+% BODY — Arabic page numbering starts at 1
+% ══════════════════════════════════════════════════════════════
+\newpage
+\pagenumbering{arabic}
 
 % Chapters
 \input{chapters/ch1_introduction}
@@ -145,11 +327,18 @@ Results show that the diagnostic suite reliably detects injected biases with sen
 \input{chapters/ch8_discussion}
 \input{chapters/ch9_conclusion}
 
-% Bibliography
-\bibliographystyle{plainnat}
+% ══════════════════════════════════════════════════════════════
+% REFERENCES — numerically ordered
+% ══════════════════════════════════════════════════════════════
+\begin{singlespace}
+\bibliographystyle{unsrtnat}
 \bibliography{references}
+\addcontentsline{toc}{chapter}{REFERENCES}
+\end{singlespace}
 
-% Appendices
+% ══════════════════════════════════════════════════════════════
+% APPENDICES
+% ══════════════════════════════════════════════════════════════
 \appendix
 \input{chapters/appendix_a}
 \input{chapters/appendix_b}
