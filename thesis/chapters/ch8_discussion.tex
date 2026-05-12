@@ -49,6 +49,78 @@ The naive pipeline's performance is inflated by exactly the biases that the miti
 
 This reframing is central to the thesis: the contribution is not a better-performing trading system, but a more honest evaluation framework. A practitioner who builds on the mitigated pipeline's honest estimates will allocate capital more prudently than one who relies on inflated naive estimates.
 
+\section{Ablation Studies}
+
+To assess the sensitivity of the framework to key hyperparameters, three ablation studies were conducted on the US large-cap dataset.
+
+\subsection{Embargo Sensitivity}
+
+Table~\ref{tab:ablation_embargo} shows the effect of varying the embargo percentage on the temporal leakage diagnostic.
+
+\begin{table}[H]
+\centering
+\caption{Embargo sensitivity: temporal leakage gap (random CV $-$ purged CV) for different embargo percentages.}
+\label{tab:ablation_embargo}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Embargo \%} & \textbf{Random CV} & \textbf{Purged CV} & \textbf{Gap} & \textbf{Leakage Score} \\
+\midrule
+0\% (no embargo) & 0.5005 & 0.5008 & $-0.0003$ & 0.000 \\
+1\% & 0.5005 & 0.5005 & 0.0000 & 0.000 \\
+2\% (default) & 0.5005 & 0.5007 & $-0.0001$ & 0.000 \\
+5\% & 0.5005 & 0.5005 & 0.0001 & 0.001 \\
+10\% & 0.5005 & 0.5003 & 0.0003 & 0.002 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With a simple linear model, the leakage gap is near-zero regardless of embargo, confirming that temporal leakage is primarily a concern for nonlinear models (XGBoost) on autocorrelated features. The 2\% default is sufficient for this dataset; higher embargo percentages reduce training data without meaningful benefit.
+
+\subsection{Ensemble Size}
+
+Table~\ref{tab:ablation_ensemble} shows balanced accuracy as a function of the number of ensemble members.
+
+\begin{table}[H]
+\centering
+\caption{Ensemble size ablation: balanced accuracy on the US test set.}
+\label{tab:ablation_ensemble}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Members} & \textbf{Architectures} & \textbf{Balanced Accuracy} \\
+\midrule
+1 & Linear & 0.4999 \\
+2 & Linear + GBM & 0.5019 \\
+3 & Linear + GBM + RF & 0.5013 \\
+4 & Linear + GBM + RF + MLP & 0.5004 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Performance is near-random for all configurations, confirming the task difficulty. The 2-member ensemble (Linear + GBM) achieves the highest accuracy, as the tree-based model captures nonlinear patterns that the linear model misses. Adding RF and MLP does not improve accuracy but provides diversity for the self-exclusion protocol---a methodological benefit rather than a performance benefit.
+
+\subsection{Conformal Coverage}
+
+Table~\ref{tab:ablation_alpha} shows that empirical coverage tracks the nominal $(1-\alpha)$ level accurately across all tested values.
+
+\begin{table}[H]
+\centering
+\caption{Conformal coverage calibration: empirical vs.\ target coverage.}
+\label{tab:ablation_alpha}
+\begin{tabular}{cccc}
+\toprule
+$\alpha$ & \textbf{Target Coverage} & \textbf{Empirical Coverage} & \textbf{Avg.\ Interval Width} \\
+\midrule
+0.01 & 0.99 & 0.993 & 1.000 \\
+0.05 & 0.95 & 0.962 & 0.999 \\
+0.10 & 0.90 & 0.916 & 0.998 \\
+0.20 & 0.80 & 0.813 & 0.997 \\
+0.30 & 0.70 & 0.706 & 0.993 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The empirical coverage exceeds the target at all levels, consistent with conformal prediction's finite-sample guarantee. The near-unit interval widths reflect the near-random signal---when predictions are close to 0.5, the conformity scores are large and the intervals span nearly the full $[0,1]$ range. This is the correct behavior: wide intervals honestly reflect high uncertainty.
+
 \section{Comparison with Prior Work}
 
 Table~\ref{tab:tool_comparison} compares the scope of existing tools with the framework presented in this thesis.
