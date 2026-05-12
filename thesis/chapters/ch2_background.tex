@@ -3,9 +3,9 @@
 
 \section{ML Applications in Equity Systems}
 
-The application of machine learning to equity markets has grown substantially over the past decade. \citet{krauss2017deep} demonstrated that deep neural networks, gradient-boosted trees, and random forests can be applied to statistical arbitrage on the S\&P~500, establishing a benchmark for diverse-architecture ensembles. More broadly, ML is now used for factor discovery, earnings prediction, sentiment analysis, and portfolio optimization.
+The application of machine learning to equity markets has grown substantially over the past decade. \citet{krauss2017deep} demonstrated that deep neural networks, gradient-boosted trees, and random forests can be applied to statistical arbitrage on the S\&P~500, establishing a benchmark for diverse-architecture ensembles. Gu et al.\cite{gu2020empirical} provided a comprehensive comparison of ML methods for empirical asset pricing, while Israel et al.\cite{israel2020can} examined whether ML can reliably ``learn'' financial patterns or merely overfit to noise. More broadly, ML is now used for factor discovery, earnings prediction, sentiment analysis, and portfolio optimization\cite{prado2019ten}.
 
-These applications face a fundamental challenge: financial time series violate the assumptions of standard supervised learning. \citet{cont2001empirical} documented the stylized facts of asset returns---fat tails, volatility clustering, leverage effects, and slow autocorrelation decay---that make financial prediction qualitatively different from typical ML tasks.
+These applications face a fundamental challenge: financial time series violate the assumptions of standard supervised learning. \citet{cont2001empirical} documented the stylized facts of asset returns---fat tails, volatility clustering, leverage effects, and slow autocorrelation decay---that make financial prediction qualitatively different from typical ML tasks. The efficient market hypothesis\cite{fama1970efficient} further implies that predictable patterns, once discovered, are rapidly arbitraged away---a phenomenon empirically confirmed by Chordia et al.\cite{chordia2014have}. Arnott et al.\cite{arnott2019backtesting} proposed a backtesting protocol specifically designed for ML-era strategies, emphasizing the need for methodological rigor.
 
 \section{Sources of Bias in Financial ML}
 
@@ -39,7 +39,7 @@ The purged k-fold CV protocol of \citet{lopezdeprado2018advances} addresses temp
 
 Conformal prediction~\citep{vovk2005algorithmic} provides distribution-free prediction intervals with finite-sample coverage guarantees. \citet{tibshirani2019conformal} extended conformal prediction to handle covariate shift, relevant when calibration and test distributions differ over time. \citet{gibbs2021adaptive} proposed adaptive conformal inference for non-stationary settings. \citet{romano2019conformalized} introduced conformalized quantile regression for width-adaptive intervals.
 
-Mondrian conformal prediction partitions the data into groups and provides per-group calibration, ensuring coverage across subpopulations. This thesis adapts the Mondrian approach using sector, market-cap, and liquidity-tier groupings.
+Mondrian conformal prediction partitions the data into groups and provides per-group calibration, ensuring coverage across subpopulations. Angelopoulos and Bates\cite{angelopoulos2021gentle} provide an accessible introduction to these methods. This thesis adapts the Mondrian approach using sector, market-cap, and liquidity-tier groupings.
 
 \subsection{Ensemble Methods}
 

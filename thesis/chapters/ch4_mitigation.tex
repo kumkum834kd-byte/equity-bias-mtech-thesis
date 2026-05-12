@@ -41,15 +41,21 @@ The ensemble combines four architecturally distinct models:
 
 \subsection{Diversity Verification}
 
-After fitting, pairwise correlation of out-of-fold prediction probabilities is computed. If any pair has $|r| > 0.95$, the ensemble logs a warning indicating insufficient diversity.
+Ensemble diversity is the mechanism by which ensembling improves over individual models: if all members make the same errors, aggregation provides no benefit. After fitting, the ensemble computes pairwise Pearson correlation of out-of-fold predicted probabilities across all $\binom{4}{2} = 6$ member pairs. If any pair has $|r| > 0.95$, the system logs a warning and recommends replacing one member. In practice, the four architectures (linear, tree, bagging, neural) produce sufficiently diverse error patterns: linear models underfit nonlinear interactions that GBM captures, while MLP captures smooth decision boundaries that trees approximate with step functions.
 
 \subsection{Self-Exclusion Protocol}
 
-When validating a signal that was produced by ensemble member $M$, member $M$ is excluded from the validation pass. This prevents circular validation---a principle borrowed from intervention-consistency literature.
+When the ensemble generates a signal for sample $x$, and that signal is subsequently validated against held-out data, the member that most influenced the signal is excluded from the validation ensemble. Concretely, if member $M$ contributes a prediction that deviates most from the ensemble median, $M$ is removed for the validation pass. This prevents circular validation---where a model validates its own predictions---a principle adapted from rewriter-based intervention-consistency protocols. The remaining three members provide an independent assessment of signal quality.
 
 \subsection{Aggregation}
 
-Three aggregation methods are supported: \texttt{median} (default, robust to one outlier), \texttt{trimmed\_mean} (trims top and bottom before averaging), and \texttt{mean} (simple average).
+Three aggregation methods are supported:
+\begin{itemize}
+    \item \texttt{median} (default): robust to one outlier member. If one model produces an extreme prediction, the median ignores it.
+    \item \texttt{trimmed\_mean}: removes the highest and lowest predictions before averaging. More aggressive outlier resistance than median, but sensitive to two simultaneous outliers.
+    \item \texttt{mean}: simple average. Least robust but minimizes squared error under the assumption that all members are unbiased.
+\end{itemize}
+The default \texttt{median} is used in all case studies. The choice of aggregation did not materially affect the bias-score results in preliminary experiments.
 
 \section{Per-Group Conformal Calibration}
 
@@ -120,15 +126,24 @@ All backtest results include bootstrap confidence intervals (1000 resamples) for
 
 \section{End-to-End Pipeline}
 
-The \texttt{BiasAwarePipeline} orchestrates all components:
+The \texttt{BiasAwarePipeline} orchestrates all components in a fixed sequence designed to prevent information leakage between stages:
 
 \begin{enumerate}
-    \item Split data temporally into train (60\%), calibration (20\%), and test (20\%).
-    \item Fit the diverse ensemble on training data.
-    \item Fit per-group conformal calibration on calibration data.
-    \item Generate predictions on test data.
-    \item Run intervention-consistency checks.
-    \item Log audit records for every signal.
-    \item Run capacity-aware backtest.
-    \item Run bias audit on the fitted model.
+    \item \textbf{Temporal split:} Data is split into train (60\%), calibration (20\%), and test (20\%) in chronological order. No shuffling is applied---the split respects the time axis, ensuring that all training data precedes calibration data, which precedes test data.
+
+    \item \textbf{Ensemble fitting:} The diverse ensemble (four architectures) is fitted on the training partition only. Pairwise diversity is verified; warnings are logged if any pair exceeds $|r| > 0.95$.
+
+    \item \textbf{Conformal calibration:} The fitted ensemble generates predictions on the calibration partition. Per-group conformity scores are computed, and quantiles are stored for each group in the hierarchy. Groups with insufficient data trigger hierarchical fallback.
+
+    \item \textbf{Test prediction:} The ensemble generates predictions on the test partition. Per-group conformal intervals are applied to each prediction using the calibration quantiles.
+
+    \item \textbf{Intervention checks:} For the test set, permutation-based intervention checks assess whether the signal depends on the expected features (top-k) and is insensitive to irrelevant features (bottom-k).
+
+    \item \textbf{Audit logging:} Every test-set signal is logged as a \texttt{SignalAuditRecord} with full provenance: ensemble member predictions, disagreement, calibration group, fallback level, and intervention result.
+
+    \item \textbf{Backtest:} The test-set signals are backtested with realistic transaction costs and position limits. Bootstrap confidence intervals are computed for the Sharpe ratio.
+
+    \item \textbf{Bias audit:} The seven-diagnostic suite is run on the fitted model and full dataset, producing the \texttt{BiasAuditReport} that quantifies residual bias.
 \end{enumerate}
+
+The pipeline returns a \texttt{PipelineResult} containing the backtest result, bias report, all audit records, and the configuration used---enabling full reproducibility of any experimental run.

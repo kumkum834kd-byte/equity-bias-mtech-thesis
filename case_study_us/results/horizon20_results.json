@@ -1,0 +1,30 @@
+{
+  "horizon": 20,
+  "baseline_sharpe_free": 1.2301,
+  "baseline_sharpe_real": -0.0007,
+  "baseline_max_dd": -0.8319,
+  "mitigated_sharpe": -0.5057,
+  "mitigated_ci": [
+    -1.0193,
+    0.0484
+  ],
+  "mitigated_max_dd": -0.979,
+  "baseline_bias": {
+    "survivorship_bias": 0.8043,
+    "lookahead_bias": 0.0,
+    "temporal_leakage": 0.0933,
+    "label_imbalance": 0.0,
+    "regime_split": 0.0011,
+    "coverage_fairness": 0.0121,
+    "multiple_testing": 0.0
+  },
+  "mitigated_bias": {
+    "survivorship_bias": 0.8043,
+    "lookahead_bias": 0.0,
+    "temporal_leakage": 0.0,
+    "label_imbalance": 0.0,
+    "regime_split": 0.001,
+    "coverage_fairness": 0.0136,
+    "multiple_testing": 0.0
+  }
+}
