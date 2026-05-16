@@ -51,7 +51,7 @@
         "threshold_warning": 0.3,
         "threshold_critical": 0.6,
         "details": {
-          "error": "Cannot clone object '<equity_bias_mitigation.ensemble.DiverseEnsemble object at 0x7f5d9c603970>' (type <class 'equity_bias_mitigation.ensemble.DiverseEnsemble'>): it does not seem to be a scikit-learn estimator as it does not implement a 'get_params' method."
+          "error": "Cannot clone object '<equity_bias_mitigation.ensemble.DiverseEnsemble object at 0x7f07fb385840>' (type <class 'equity_bias_mitigation.ensemble.DiverseEnsemble'>): it does not seem to be a scikit-learn estimator as it does not implement a 'get_params' method."
         },
         "recommendation": "Diagnostic temporal_leakage failed; investigate error."
       },

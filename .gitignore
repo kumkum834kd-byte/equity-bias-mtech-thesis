@@ -1,3 +1,11 @@
+# Thesis and presentation (not published)
+thesis/
+presentation/
+
+# Binary model artifacts
+*.joblib
+*.parquet
+
 # Python
 __pycache__/
 *.py[cod]
