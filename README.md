@@ -92,7 +92,3 @@ To be decided at the public-release stage (Month 12). Default plan: MIT or Apach
 - M.Tech program for the problem-statement template (Annexure-I).
 - Supervisor's broader research program for methodological patterns adapted in this project (per-group conformal calibration, audit-trail logging, intervention-consistency checks). See `MITIGATION_DESIGN.md` for cross-references.
 
-## Contact
-
-Student: (to be filled by the student)
-Supervisor: (to be filled by the student)
